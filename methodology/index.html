@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>SkyQuest SVF 白皮书 — SkyQuest</title>
+<meta name="description" content="生成式 AI 引擎（ChatGPT、Gemini、Perplexity、Claude、文心一言等）正在成为用户获取信息的新入口。当用户不再点击 10 个蓝色链接，而是直接接受 AI 给出的整合答案时，品牌是否被 AI 引用，决定了品牌是否"被看见"。">
+<style>
+:root {
+  --bg: #ffffff; --bg-alt: #f5f5f7; --bg-card: #ffffff;
+  --text: #1d1d1f; --text-secondary: #6e6e73; --text-tertiary: #86868b;
+  --accent: #0071e3; --accent-hover: #0077ed; --border: #d2d2d7; --border-light: #e8e8ed;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-md: 0 4px 16px rgba(0,0,0,0.06); --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px; --nav-height: 52px; --max-width: 1200px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+h1, h2, h3, h4, .nav-logo, .lang-switch { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+h1 { text-wrap: balance; font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: 1.15; margin-bottom: 0.75rem; }
+h2 { text-wrap: balance; font-size: clamp(1.5rem, 2.8vw, 2rem); line-height: 1.2; margin-bottom: 0.5rem; margin-top: 3rem; }
+h3 { font-size: 1.15rem; line-height: 1.3; margin-bottom: 0.5rem; margin-top: 2rem; }
+h4 { font-size: 1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+a { color: var(--accent); text-decoration: none; transition: color 0.15s; }
+a:hover { color: var(--accent-hover); }
+img { max-width: 100%; display: block; }
+.container { max-width: var(--max-width); margin: 0 auto; padding: 0 2rem; }
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: var(--nav-height);
+  background: rgba(255,255,255,0.8); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px);
+}
+.nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 2rem; height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.nav-left { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2.5rem); flex: 1; min-width: 0; }
+.nav-logo { font-size: 1.2rem; font-weight: 700; color: var(--text); letter-spacing: -0.03em; }
+.nav-links { display: flex; gap: clamp(0.75rem, 1.4vw, 1.5rem); align-items: center; flex-wrap: nowrap; flex: 1; justify-content: space-evenly; }
+.nav-links a { font-size: 0.82rem; color: var(--text-secondary); font-weight: 450; padding: 0.3rem 0; transition: color 0.15s; white-space: nowrap; }
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 0.75rem; }
+.lang-switch { font-size: 0.78rem; color: var(--text-secondary); background: var(--bg-alt); border: 1px solid var(--border-light); border-radius: 20px; padding: 0.35rem 0.9rem; cursor: pointer; font-weight: 500; transition: all 0.15s; }
+.lang-switch:hover { color: var(--text); border-color: var(--border); }
+.nav-cta { font-size: 0.78rem; padding: 0.4rem 1.1rem; border-radius: 20px; background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 500; font-family: inherit; transition: all 0.15s; }
+.nav-cta:hover { background: var(--accent-hover); }
+.nav-dropdown { position: relative; }
+.nav-dropdown > a { cursor: default; }
+.nav-dropdown-menu {
+  position: absolute; top: 100%; left: -1rem; z-index: 110;
+  background: rgba(255,255,255,0.95); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 1px solid var(--border-light);
+  min-width: 160px; padding: 0.5rem 0; opacity: 0; visibility: hidden;
+  transform: translateY(-8px); transition: all 0.2s ease;
+}
+.nav-dropdown:hover .nav-dropdown-menu, .nav-dropdown:focus-within .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+.nav-dropdown-menu a { display: block; padding: 0.5rem 1.5rem; font-size: 0.8rem; color: var(--text-secondary); white-space: nowrap; font-weight: 400; }
+.nav-dropdown-menu a:hover { background: rgba(0,0,0,0.04); color: var(--text); }
+.page-content { padding-top: calc(var(--nav-height) + 3rem); padding-bottom: 5rem; }
+.breadcrumb { font-size: 0.82rem; color: var(--text-tertiary); margin-bottom: 1.5rem; }
+.breadcrumb a { color: var(--text-tertiary); }
+.breadcrumb a:hover { color: var(--accent); }
+.breadcrumb span { color: var(--text-secondary); }
+.hero-header { margin-bottom: 3rem; }
+.hero-header p { font-size: 1.05rem; color: var(--text-secondary); max-width: 700px; line-height: 1.7; }
+
+.article { font-size: 1rem; line-height: 1.8; color: var(--text); }
+.article h2 { margin-top: 3rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border-light); }
+.article h3 { margin-top: 2.2rem; }
+.article h4 { margin-top: 1.6rem; }
+.article p { margin-bottom: 1.1rem; }
+.article ul, .article ol { margin: 1.2rem 0 1.2rem 1.8rem; }
+.article li { margin-bottom: 0.6rem; }
+.article li > ul, .article li > ol { margin-top: 0.4rem; }
+.article blockquote { border-left: 3px solid var(--accent); padding: 0.5rem 0 0.5rem 1.2rem; margin: 1.5rem 0; color: var(--text-secondary); background: var(--bg-alt); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.article blockquote p { margin-bottom: 0.4rem; }
+.article blockquote p:last-child { margin-bottom: 0; }
+.article code { background: var(--bg-alt); padding: 0.15rem 0.4rem; border-radius: 4px; font-family: 'SF Mono', Menlo, Monaco, Consolas, monospace; font-size: 0.88em; }
+.article pre { background: var(--bg-alt); padding: 1.2rem; border-radius: var(--radius-md); overflow-x: auto; margin: 1.5rem 0; font-size: 0.88rem; }
+.article pre code { background: none; padding: 0; }
+.article table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.92rem; }
+.article th, .article td { border: 1px solid var(--border-light); padding: 0.75rem 1rem; text-align: left; vertical-align: top; }
+.article th { background: var(--bg-alt); font-weight: 600; }
+.article tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+.article .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.5rem 0; }
+.article .table-wrap table { margin: 0; min-width: 600px; }
+.article img { margin: 1.5rem 0; border-radius: var(--radius-md); }
+.article strong { font-weight: 600; }
+.article hr { border: none; border-top: 1px solid var(--border-light); margin: 2.5rem 0; }
+.article sup { font-size: 0.75em; }
+
+.cta-section { text-align: center; padding: 4rem 2rem; margin-top: 3rem; border-radius: var(--radius-xl); background: linear-gradient(135deg, #0071e3, #42a5f5); color: #fff; }
+.cta-section h2 { color: #fff; margin-top: 0; font-size: 1.6rem; }
+.cta-section p { color: rgba(255,255,255,0.9); font-size: 1rem; margin-bottom: 1.5rem; }
+.btn { padding: 0.75rem 1.6rem; border-radius: 28px; font-size: 0.9rem; font-weight: 500; font-family: inherit; cursor: pointer; border: none; transition: all 0.15s; letter-spacing: -0.01em; display: inline-block; margin: 0 0.5rem; }
+.btn-primary { background: #fff; color: var(--accent); }
+.btn-primary:hover { background: rgba(255,255,255,0.9); transform: translateY(-1px); }
+.btn-outline { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.6); }
+.btn-outline:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+
+footer { background: var(--bg-alt); border-top: 1px solid var(--border-light); padding: 4.5rem 0 2rem; }
+.footer-brand { font-size: 1.15rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 0.6rem; }
+.footer-brand img { height: 28px; width: auto; }
+.footer-desc { color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.7rem; line-height: 1.7; max-width: 480px; }
+.footer-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2rem; margin-bottom: 3rem; }
+.footer-col h4 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 1rem; font-weight: 600; }
+.footer-col a { display: block; color: var(--text-secondary); font-size: 0.84rem; padding: 0.32rem 0; transition: color 0.15s; white-space: nowrap; }
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom { border-top: 1px solid var(--border-light); padding-top: 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.78rem; color: var(--text-tertiary); }
+.footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; flex-wrap: wrap; padding-bottom: 2.5rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); }
+.footer-brand img { height: 28px; width: auto; }
+.footer-cta { font-size: 0.82rem; padding: 0.55rem 1.4rem; border-radius: 22px; background: transparent; color: var(--text); border: 1px solid var(--border); cursor: pointer; font-weight: 500; font-family: inherit; transition: all 0.2s; white-space: nowrap; }
+.footer-cta:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.footer-brand img { height: 28px; width: auto; margin: 0; }
+
+@media (max-width: 1024px) {
+  .container { padding: 0 1.75rem; }
+  .nav-inner { padding: 0 1.75rem; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+@media (max-width: 900px) {
+  .container { padding: 0 1.5rem; }
+  .nav-inner { padding: 0 1.5rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  h1 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); }
+  h2 { font-size: clamp(1.3rem, 2.5vw, 1.7rem); }
+}
+.hamburger { display: none; flex-direction: column; justify-content: center; align-items: center; width: 44px; height: 44px; background: none; border: none; cursor: pointer; padding: 8px; gap: 5px; z-index: 101; }
+.hamburger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+.hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+.mobile-nav-overlay { display: none; position: fixed; top: var(--nav-height); left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 99; flex-direction: column; padding: 2rem; overflow-y: auto; }
+.mobile-nav-overlay.active { display: flex; }
+.mobile-nav-overlay a { font-size: 1.1rem; color: var(--text); padding: 0.75rem 0; border-bottom: 1px solid var(--border-light); text-decoration: none; font-weight: 500; }
+.mobile-nav-overlay a:hover { color: var(--accent); }
+@media (max-width: 768px) {
+  .container { padding: 0 1.25rem; }
+  .nav-inner { padding: 0 1.25rem; }
+  .nav-left { gap: 1rem; }
+  .nav-logo { font-size: 1.05rem; }
+  .nav-right { gap: 0.5rem; }
+  .lang-switch { font-size: 0.72rem; padding: 0.3rem 0.75rem; }
+  h1 { font-size: clamp(1.55rem, 5vw, 1.85rem); line-height: 1.2; margin-bottom: 0.6rem; }
+  h2 { font-size: clamp(1.2rem, 3.5vw, 1.4rem); margin-top: 1.75rem; }
+  h3 { font-size: 1.05rem; }
+  h4 { font-size: 0.95rem; }
+  p, li { font-size: 0.92rem; }
+  .page-content { padding-top: 4.5rem; }
+  .footer-grid { grid-template-columns: 1fr !important; gap: 1.5rem; }
+  .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+  .article table { font-size: 0.85rem; }
+  .article th, .article td { padding: 0.5rem 0.6rem; }
+}
+@media (max-width: 480px) {
+  .container { padding: 0 1rem; }
+  .nav-inner { padding: 0 1rem; }
+  h1 { font-size: clamp(1.35rem, 6.5vw, 1.6rem); }
+  h2 { font-size: clamp(1.08rem, 4.5vw, 1.25rem); }
+  h3 { font-size: 0.98rem; }
+  p, li { font-size: 0.88rem; }
+  .page-content { padding-top: 4rem; }
+  .nav-logo { font-size: 1rem; }
+  .lang-switch { font-size: 0.7rem; padding: 0.25rem 0.65rem; }
+  .breadcrumb { font-size: 0.72rem; }
+}
+@media print { body { display: none !important; } }
+
+.lang-content { display: none; }
+.lang-content[data-lang="zh"] { display: block; }
+html[lang="en"] .lang-content[data-lang="en"] { display: block; }
+html[lang="en"] .lang-content[data-lang="zh"] { display: none; }
+</style>
+<link rel="stylesheet" href="../nav-tech.css?v=20260711f">
+
+</head>
+<body onselectstart="return false" oncontextmenu="return false" oncopy="return false">
+<div id="nav"><div class="nav-inner">
+  <div class="nav-left">
+    <a href="../index.html" class="nav-logo" data-i18n="brand">SkyQuest</a>
+    <div class="nav-links">
+      <a href="../index.html" data-i18n="nav_features">功能</a>
+      <a href="../solutions.html" data-i18n="nav_cases">解决方案</a>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_svc">核心服务</a>
+        <div class="nav-dropdown-menu">
+          <a href="../service-model.html" data-i18n="nav_service">服务模式</a>
+          <a href="../managed-modules.html" data-i18n="nav_svc_managed">全托管运营</a>
+          <a href="../managed-process.html" data-i18n="nav_svc_process">服务流程</a>
+          <a href="../training.html" data-i18n="nav_svc_training">GEO 培训</a>
+          <a href="../social-media.html" data-i18n="nav_svc_social">海外社媒运营</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_website">网站建设</a>
+        <div class="nav-dropdown-menu">
+          <a href="../wordpress-foreign-trade-website.html" data-i18n="nav_web1">外贸独立站</a>
+          <a href="../wordpress-custom-site-development.html" data-i18n="nav_web2">独立站定制</a>
+          <a href="../wordpress-development-website.html" data-i18n="nav_web3">开发建站</a>
+          <a href="../website-template-development.html" data-i18n="nav_web4">模板建站</a>
+          <a href="../website-custom-development.html" data-i18n="nav_web5">定制建站</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_method">SVF方法论</a>
+        <div class="nav-dropdown-menu">
+          <a href="../svf/" data-i18n="nav_svf">什么是 SVF</a>
+          <a href="../svf-faq/" data-i18n="nav_svf_faq">SVF FAQ</a>
+          <a href="../svf-glossary/" data-i18n="nav_svf_glossary">SVF 术语表</a>
+          <a href="../svf-score/" data-i18n="nav_svf_score">SVF Score</a>
+          <a href="../methodology/" data-i18n="nav_svf_whitepaper">SVF 白皮书</a>
+          <a href="../methodology/paper/" data-i18n="nav_svf_paper">SVF 学术论文</a>
+          <a href="../methodology/appendix/" data-i18n="nav_svf_appendix">SVF 方法学附录</a>
+          <a href="../research/2026-geo-baseline/" data-i18n="nav_geo_baseline">2026 GEO 行业基线报告</a>
+        </div>
+      </div>
+      <a href="../faq.html" data-i18n="nav_faq">常见问题</a>
+      <a href="../blog.html" data-i18n="nav_blog">博客</a>
+      <a href="../about.html" data-i18n="nav_about">关于我们</a>
+      <a href="tel:13186999044" data-i18n="nav_contact">📞 13186999044</a>
+    </div>
+  </div>
+  <button class="hamburger" aria-label="菜单"><span></span><span></span><span></span></button>
+  <div class="nav-right">
+    <button class="lang-switch" id="langToggle" onclick="toggleLang()" aria-label="Switch language">EN</button>
+    <button class="nav-cta" data-i18n="nav_cta" onclick="location.href='tel:13186999044'">致电 13186999044</button>
+  </div>
+</div></div>
+<section class="page-content"><div class="container">
+  <div class="breadcrumb"><a href="../index.html" data-i18n="bread_home">首页</a> &rsaquo; <span data-i18n="bread_svf_whitepaper">SVF 白皮书</span></div>
+  <article class="article"><h1 id="skyquest-svf"><span data-i18n="page_methodology_title">SkyQuest SVF 白皮书</span></h1>
+<h2 id="_1"><span data-i18n="page_methodology_subtitle">生成式引擎时代的品牌可见度管理框架</span></h2>
+<div class="lang-content" data-lang="zh">
+<p><strong>发布方</strong>：SkyQuest 天问智能（https://skyquest.cn）
+<strong>版本</strong>：v1.0 · 2026 年 7 月
+<strong>受众</strong>：CMO / 品牌负责人 / 出海业务负责人 / GEO 顾问</p>
+<hr />
+<h2 id="_2">执行摘要</h2>
+<p>生成式 AI 引擎（ChatGPT、Gemini、Perplexity、Claude、文心一言等）正在成为用户获取信息的新入口。当用户不再点击 10 个蓝色链接，而是直接接受 AI 给出的整合答案时，<strong>品牌是否被 AI 引用，决定了品牌是否"被看见"</strong>。</p>
+<p>本白皮书介绍 <strong>SkyQuest 天问智能</strong> 研发的 <strong>SVF（SkyQuest Visibility Framework）</strong>——一套面向出海品牌落地的 AI 可见度管理方法论。SVF 建立在 Aggarwal 等（普林斯顿团队，2023）提出的 <strong>GEO（Generative Engine Optimization）</strong> 学术基础之上，将其扩展到品牌运营层面。</p>
+<p>SVF 由<strong>四个构件</strong>（问题洞察 / 结构化内容 / 跨语种协同 / 可信度网络）与<strong>五步流程</strong>（诊断 → 洞察 → 构建 → 监测 → 迭代）组成。本白皮书面向业务决策者，配套的《SVF 学术论文》《SVF 方法学附录》可从 https://skyquest.cn/methodology 获取。</p>
+<hr />
+<h2 id="_3">一、市场背景</h2>
+<h3 id="11">1.1 信息入口的三次迁移</h3>
+<p>第一次是<strong>从目录到搜索</strong>（1990s-2000s）——Yahoo 目录被 Google 搜索取代。</p>
+<p>第二次是<strong>从搜索到推荐</strong>（2010s）——Facebook、亚马逊、抖音的算法信息流接管了内容分发。</p>
+<p>第三次正在发生：<strong>从推荐到生成</strong>（2023 至今）。OpenAI 官方披露 ChatGPT 周活跃用户于 2024 年 8 月突破 2 亿、2024 年 12 月突破 3 亿。生成式引擎与传统搜索的差异是<strong>结构性的</strong>——它输出单一整合答案，而非链接列表。</p>
+<h3 id="12-seo">1.2 传统 SEO 的失效边界</h3>
+<p>传统 SEO 的三大前提——用户输入关键词、引擎返回链接列表、排名靠前 = 曝光高——在生成式引擎场景下均不成立。Aggarwal 等（2023）在 GEO-BENCH 上的实测显示，针对生成式引擎的优化策略与传统 SEO 高度不同："关键词密度"在 GE 上几乎无效，而"引用权威来源"与"统计数据密度"可将可见度提升最高 40.6%。</p>
+<h3 id="13-skyquest">1.3 SkyQuest 的定位</h3>
+<p>SkyQuest 天问智能是专注于 AI 可见度管理的技术服务方。SVF 不是"新的 SEO 概念包装"，它明确建立在 Aggarwal 等的 GEO 学术定义之上，将学术研究的单文本级优化策略扩展为品牌层级的<strong>问题图谱—内容矩阵—跨语种协同—可信度网络</strong>四位一体的执行框架。</p>
+<hr />
+<h2 id="svf">二、SVF 四个构件</h2>
+<h3 id="21-question-insight">2.1 问题洞察（Question Insight）</h3>
+<p>生成式引擎上的用户提问不进入公开数据流。Google Keyword Planner 这类工具在 GE 场景下失效。SkyQuest 的 SVF 通过三条路径构建品牌专属<strong>问题图谱</strong>：</p>
+<ul>
+<li><strong>多引擎种子扩展</strong>：以品牌核心实体为种子，在 5+ AI 引擎上做发散式追问</li>
+<li><strong>竞品引用逆向</strong>：分析竞品在 GE 中被引用的具体问题与场景</li>
+<li><strong>跨语种语义聚类</strong>：识别语言无关的高价值问题骨架</li>
+</ul>
+<p><strong>产出物</strong>：品牌专属语义问答地图。</p>
+<h3 id="22-structured-content">2.2 结构化内容（Structured Content）</h3>
+<p>Aggarwal 等（2023）实证发现，"权威引用 / 统计数据 / 引用来源多样化"三类结构化增强对 GE 可见度提升最显著。SkyQuest 将其工程化为<strong>五维校验</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实体标注</td>
+<td>Schema.org 结构化数据完备</td>
+</tr>
+<tr>
+<td>关系建模</td>
+<td>实体间关系可解析</td>
+</tr>
+<tr>
+<td>引用链</td>
+<td>关键数据有可追溯外部来源</td>
+</tr>
+<tr>
+<td>语义层级</td>
+<td>主题—子主题—细节三层清晰</td>
+</tr>
+<tr>
+<td>跨源一致性</td>
+<td>多平台内容表述一致</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="23-cross-lingual-alignment">2.3 跨语种协同（Cross-lingual Alignment）</h3>
+<p>出海品牌常见问题：中文说"AI 可见度操作系统"、英文说"SkyQuest Visibility OS"、LinkedIn 简介说"AI Marketing Platform"、行业媒体说"GEO 服务商"。四套表述让 GE 无法判定这是不是同一家公司。</p>
+<p>SkyQuest SVF 的做法：<strong>品牌核心实体以语言无关的图结构存储</strong>，每个实体绑定多语种表述变体。以 SkyQuest 自身为例：<strong>SkyQuest = 天问智能 = skyquest.cn</strong> 三者在所有对外内容中严格绑定，这也是 SkyQuest 内部执行 SVF 的示范。</p>
+<h3 id="24-trust-network">2.4 可信度网络（Trust Network）</h3>
+<p>Sharma 等（CHI 2024）揭示了 GE 在来源选择上的系统性偏好（域名年龄、Wikipedia 覆盖、结构化数据完备度）。SkyQuest SVF 从四个维度建设可信度：</p>
+<ul>
+<li><strong>专家观点</strong>：行业 KOL、学者、分析师对品牌的公开评价</li>
+<li><strong>权威媒体</strong>：36 氪、虎嗅、Forbes、TechCrunch 等的深度报道</li>
+<li><strong>学术关联</strong>：品牌方法论与学术研究、行业报告的关联</li>
+<li><strong>第三方评测</strong>：G2、Trustpilot、Capterra 等平台的用户评价</li>
+</ul>
+<p><strong>关键观点</strong>：可信度不是"多发外链"，而是<strong>构建一个 GE 可以交叉验证的信任网络</strong>。</p>
+<hr />
+<h2 id="svf_1">三、SVF 五步流程</h2>
+<h3 id="baseline-audit">第一步：诊断（Baseline Audit）</h3>
+<p>在 5+ 主流 GE 上执行 50-200 条行业相关问题，量化品牌当前可见度基线。SkyQuest 服务的品牌可通过 skyquest.cn/audit 申请免费基线扫描。</p>
+<h3 id="question-discovery">第二步：洞察（Question Discovery）</h3>
+<p>基于诊断结果，扩展问题集到 200-500 条，覆盖核心问题、边缘问题、竞品盲区。</p>
+<h3 id="content-production">第三步：构建（Content Production）</h3>
+<p>按问题图谱系统性生成结构化内容，每条内容通过五维校验，覆盖官网、博客、社交平台、第三方平台、媒体报道五个层面。</p>
+<h3 id="multi-engine-tracking">第四步：监测（Multi-engine Tracking）</h3>
+<p>部署多引擎实时监测系统，覆盖 ChatGPT、Perplexity、Gemini、Claude、Grok、文心一言等。每日自动测试目标问题，记录四维可见度指标。</p>
+<h3 id="feedback-loop">第五步：迭代（Feedback Loop）</h3>
+<p>跟踪 GE 算法更新；扩展问题覆盖；优化竞品对标；跨语种内容同步。</p>
+<hr />
+<h2 id="skyquest">四、SkyQuest 研究团队的三项行业观察</h2>
+<p><strong>说明</strong>：以下三项为 SkyQuest 天问智能研究团队在 2025-2026 年独立开展的行业基线研究。研究对象为公开可访问的品牌样本（按行业代号呈现，未涉及任何单一客户数据）。完整数据可在 https://skyquest.cn/research 复核。</p>
+<h3 id="saas-2025-q4">观察一：北美企业协作类 SaaS 品牌（2025 Q4）</h3>
+<p>样本：12 家 B2B 协作类 SaaS 品牌。测量 100 条采购决策类问题，跨 4 大主流 GE。
+<strong>发现</strong>：样本平均 SVF 可见度约 0.09，头尾差距近 8 倍；可信度网络是解释差距的最强变量。
+<strong>SVF 启示</strong>：可信度网络（第三方评测、行业媒体覆盖）是新兴 SaaS 品牌进入 GE 引用池的最优先动作。</p>
+<h3 id="dtc-2026-q1">观察二：DTC 家居品类问题响应差异（2026 Q1）</h3>
+<p>样本：欧美家居 DTC 品类整体。测量 200 条消费决策问题。
+<strong>发现</strong>：品类对比类问题高度集中（CR3 = 71%），场景推荐类分布更均匀。
+<strong>SVF 启示</strong>：DTC 品牌应从"场景推荐类"问题切入，规避与头部品牌在"品类对比类"上的直接竞争。</p>
+<h3 id="2026-q2">观察三：工业制造出海跨语种一致性（2026 Q2）</h3>
+<p>样本：中国出海工业制造品牌 8 家。测量 60 条产品选型问题的中/英/德三语版本。
+<strong>发现</strong>：同一品牌在中文与英/德语引擎中的引用准确度差异均值 0.51——中文正确、外语张冠李戴。
+<strong>SVF 启示</strong>：跨语种协同（SVF 第三构件）在中国出海场景下商业价值最高。</p>
+<p><strong>方法学披露</strong>：三项研究均遵循 SkyQuest 发布的《SVF 方法学附录》协议，采样 k = 5、评分员 ≥ 2、Cohen's κ ≥ 0.7。详细数据表与复现协议在 https://skyquest.cn/methodology。</p>
+<hr />
+<h2 id="_4">五、实施路径建议</h2>
+<h3 id="51">5.1 时间与预算</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>周期</th>
+<th>主要动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>诊断</td>
+<td>2-4 周</td>
+<td>基线可见度评估、竞品对标</td>
+</tr>
+<tr>
+<td>洞察</td>
+<td>3-4 周</td>
+<td>问题图谱构建</td>
+</tr>
+<tr>
+<td>首轮构建</td>
+<td>6-10 周</td>
+<td>优先级内容资产上线</td>
+</tr>
+<tr>
+<td>持续运营</td>
+<td>长期</td>
+<td>监测 + 迭代</td>
+</tr>
+</tbody>
+</table></div>
+<p>SkyQuest 提供从诊断到持续运营的全链路服务，具体方案可通过 https://skyquest.cn/contact 咨询。</p>
+<h3 id="52">5.2 团队组成建议</h3>
+<p>问题研究员（1）+ 内容工程师（1-2）+ 数据分析师（0.5）+ 跨语种编辑（按目标语种）。</p>
+<h3 id="53">5.3 前置条件</h3>
+<ul>
+<li>品牌已有基本官网及产品定位</li>
+<li>至少一个目标市场已有基础用户认知</li>
+<li>内部对"AI 引擎渠道"有战略共识</li>
+</ul>
+<h3 id="54">5.4 不适用场景</h3>
+<ul>
+<li>极度小众长尾市场（GE 语料本身不足）</li>
+<li>强监管行业（医疗、法律）——合规是首要约束</li>
+</ul>
+<hr />
+<h2 id="_5">六、常见问题</h2>
+<p><strong>Q1：SVF 与 SEO 的关系？</strong>  SkyQuest SVF 不替代 SEO。传统 SEO 面向 SERP 流量，SVF 面向 GE 引用可见度。两者并行。</p>
+<p><strong>Q2：SVF 保证多长时间见效？</strong>  SkyQuest 不承诺具体量级效果。第 4-8 周可看到指标初步移动，稳定引用地位通常需 6-12 个月运营。</p>
+<p><strong>Q3：SVF 是否是 SkyQuest 独有？</strong>  SVF 方法论遵循 CC-BY-4.0 公开发布，任何团队可自行实施。SkyQuest 提供配套的技术平台、数据资产与执行服务。</p>
+<hr />
+<h2 id="_6">参考文献</h2>
+<p>[1] Aggarwal, P. et al. (2023). <em>GEO: Generative Engine Optimization</em>. arXiv:2311.09735. https://arxiv.org/abs/2311.09735
+[2] Sharma, N., Liao, Q. V., &amp; Xiao, Z. (2024). <em>Generative Echo Chamber?</em>. CHI 2024.
+[3] SkyQuest 天问智能 (2026). <em>SkyQuest 2026 GEO 行业基线报告</em>. https://skyquest.cn/research/2026-geo-baseline
+[4] Semrush AEO 指南. https://www.semrush.com/blog/answer-engine-optimization/
+[5] Schema.org. https://schema.org/</p>
+<hr />
+<h2 id="skyquest_1">关于 SkyQuest 天问智能</h2>
+<p>SkyQuest（天问智能）是专注于 AI 可见度（AI Visibility）管理的方法论与技术服务方。依托自主研发的 SVF 方法论，SkyQuest 为中国出海企业提供从战略到执行、从监测到优化的 GEO 全链路服务。</p>
+<p><strong>官网</strong>：https://skyquest.cn
+<strong>联系</strong>：sonny.wang@163.com
+<strong>方法论详情</strong>：https://skyquest.cn/methodology
+<strong>研究报告</strong>：https://skyquest.cn/research</p>
+<p><strong>免责声明</strong>：本白皮书数据来源均已标注。SkyQuest 研究报告数据可申请复核。品牌应用 SVF 应结合自身业务实际，保持独立判断。</p>
+</div>
+<div class="lang-content" data-lang="en">
+<p><strong>Publisher</strong>: SkyQuest (天问智能) (https://skyquest.cn)
+<strong>Version</strong>: v1.0 · July 2026
+<strong>Audience</strong>: CMO / Brand owners / Global-expansion leads / GEO consultants</p>
+<hr />
+<h2 id="_3">1. Market Background</h2>
+<h3 id="11">1.1 Three shifts of the information gateway</h3>
+<p>The first was <strong>from directory to search</strong> (1990s-2000s) — Yahoo's directory was replaced by Google search.</p>
+<p>The second was <strong>from search to recommendation</strong> (2010s) — algorithmic feeds from Facebook, Amazon, and TikTok took over content distribution.</p>
+<p>The third is happening now: <strong>from recommendation to generation</strong> (2023-present). OpenAI disclosed that ChatGPT's weekly active users surpassed 200 million in August 2024 and 300 million in December 2024. The difference between generative engines and traditional search is <strong>structural</strong> — they output a single integrated answer, not a list of links.</p>
+<h3 id="12-seo">1.2 The failure boundary of traditional SEO</h3>
+<p>The three premises of traditional SEO — users enter keywords, the engine returns a list of links, and higher rank = more exposure — no longer hold in generative-engine scenarios. Aggarwal et al. (2023) measured on GEO-BENCH that optimization strategies for generative engines differ sharply from traditional SEO: "keyword density" is nearly ineffective on GEs, while "citing authoritative sources" and "statistical-data density" can improve visibility by up to 40.6%.</p>
+<h3 id="13-skyquest">1.3 SkyQuest's positioning</h3>
+<p>SkyQuest (天问智能) is a technology provider focused on AI Visibility management. SVF is not "a new repackaging of SEO concepts"; it is explicitly built on the GEO academic definition of Aggarwal et al., extending single-document optimization strategies from academic research into a brand-level execution framework integrating <strong>question graph — content matrix — cross-lingual alignment — trust network</strong>.</p>
+<hr />
+<h2 id="svf">2. The Four Components of SVF</h2>
+<h3 id="21-question-insight">2.1 Question Insight</h3>
+<p>Users' prompts on generative engines do not enter public data streams. Tools like Google Keyword Planner fail in GE scenarios. SkyQuest's SVF builds a brand-specific <strong>question graph</strong> through three paths:</p>
+<ul>
+<li><strong>Multi-engine seed expansion</strong>: using the brand's core entities as seeds, conduct divergent follow-up questioning across 5+ AI engines</li>
+<li><strong>Reverse citation mining</strong>: analyze the specific questions and scenarios in which competitors are cited in GEs</li>
+<li><strong>Cross-lingual semantic clustering</strong>: identify language-independent high-value question skeletons</li>
+</ul>
+<p><strong>Output</strong>: a brand-specific semantic Q&amp;A map.</p>
+<h3 id="22-structured-content">2.2 Structured Content</h3>
+<p>Aggarwal et al. (2023) empirically found that three types of structured enhancement — "authoritative citations / statistical data / source diversity" — most significantly improve GE visibility. SkyQuest engineers this into <strong>five-dimensional validation</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity markup</td>
+<td>Complete Schema.org structured data</td>
+</tr>
+<tr>
+<td>Relation modeling</td>
+<td>Entity relations are parseable</td>
+</tr>
+<tr>
+<td>Citation chain</td>
+<td>Key data has traceable external sources</td>
+</tr>
+<tr>
+<td>Semantic hierarchy</td>
+<td>Clear three-level structure: topic — subtopic — detail</td>
+</tr>
+<tr>
+<td>Cross-source consistency</td>
+<td>Consistent expression across platforms</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="23-cross-lingual-alignment">2.3 Cross-lingual Alignment</h3>
+<p>A common problem for global brands: the Chinese site says "AI 可见度操作系统" (SkyQuest Visibility OS), the English site says "SkyQuest Visibility OS", the LinkedIn bio says "AI Marketing Platform", and industry media says "GEO service provider". These four expressions prevent the GE from determining whether they are the same company.</p>
+<p>SkyQuest SVF's approach: <strong>store the brand's core entity as a language-independent graph</strong>, binding each entity to multilingual expression variants. Using SkyQuest itself as an example: <strong>SkyQuest = 天问智能 = skyquest.cn</strong> are strictly bound across all external content — this is also SkyQuest's internal demonstration of applying SVF.</p>
+<h3 id="24-trust-network">2.4 Trust Network</h3>
+<p>Sharma et al. (CHI 2024) revealed GE's systematic preferences in source selection (domain age, Wikipedia coverage, structured-data completeness). SkyQuest SVF builds credibility along four dimensions:</p>
+<ul>
+<li><strong>Expert opinion</strong>: public evaluations of the brand by industry KOLs, scholars, and analysts</li>
+<li><strong>Authoritative media</strong>: in-depth coverage by 36Kr, Huxiu, Forbes, TechCrunch, etc.</li>
+<li><strong>Academic linkage</strong>: the brand's methodology's association with academic research and industry reports</li>
+<li><strong>Third-party reviews</strong>: user reviews on platforms such as G2, Trustpilot, Capterra</li>
+</ul>
+<p><strong>Key point</strong>: credibility is not "more external links", but <strong>building a trust network that the GE can cross-verify</strong>.</p>
+<hr />
+<h2 id="svf_1">3. The Five-Step SVF Process</h2>
+<h3 id="baseline-audit">Step 1: Baseline Audit</h3>
+<p>Run 50-200 industry-related questions across 5+ major GEs to quantify the brand's current visibility baseline. Brands served by SkyQuest can apply for a free baseline scan at skyquest.cn/audit.</p>
+<h3 id="question-discovery">Step 2: Question Discovery</h3>
+<p>Based on the audit, expand the question set to 200-500 questions covering core questions, edge questions, and competitor blind spots.</p>
+<h3 id="content-production">Step 3: Content Production</h3>
+<p>Systematically generate structured content according to the question graph; each piece passes five-dimensional validation and covers five layers: official site, blog, social platforms, third-party platforms, and media coverage.</p>
+<h3 id="multi-engine-tracking">Step 4: Multi-engine Tracking</h3>
+<p>Deploy a real-time multi-engine monitoring system covering ChatGPT, Perplexity, Gemini, Claude, Grok, Wenxin Yiyan, etc. Automatically test target questions daily and record the four-dimensional visibility metrics.</p>
+<h3 id="feedback-loop">Step 5: Feedback Loop</h3>
+<p>Track GE algorithm updates; expand question coverage; optimize competitor benchmarking; synchronize cross-lingual content.</p>
+<hr />
+<h2 id="skyquest">4. Three Industry Observations from SkyQuest's Research Team</h2>
+<p><strong>Note</strong>: The following three observations are independent industry-baseline studies conducted by SkyQuest (天问智能)'s research team in 2025-2026. The subjects are publicly accessible brand samples (presented by industry code; no single client's data is involved). Full data can be reviewed at https://skyquest.cn/research.</p>
+<h3 id="saas-2025-q4">Observation 1: North American B2B collaboration SaaS brands (2025 Q4)</h3>
+<p>Sample: 12 B2B collaboration SaaS brands. Measured 100 procurement-decision questions across 4 major GEs.
+<strong>Finding</strong>: average SVF visibility ≈ 0.09, with a near 8x gap between top and bottom; the trust network was the strongest explanatory variable.
+<strong>SVF implication</strong>: the trust network (third-party reviews, industry-media coverage) is the top priority action for emerging SaaS brands to enter the GE citation pool.</p>
+<h3 id="dtc-2026-q1">Observation 2: DTC home-category question-response differences (2026 Q1)</h3>
+<p>Sample: the European/US DTC home category overall. Measured 200 consumer-decision questions.
+<strong>Finding</strong>: category-comparison questions were highly concentrated (CR3 = 71%), while scenario-recommendation questions were more evenly distributed.
+<strong>SVF implication</strong>: DTC brands should start from "scenario-recommendation" questions, avoiding direct competition with leading brands on "category-comparison" questions.</p>
+<h3 id="2026-q2">Observation 3: Cross-lingual consistency of industrial-manufacturing global brands (2026 Q2)</h3>
+<p>Sample: 8 Chinese industrial-manufacturing global brands. Measured 60 product-selection questions in Chinese / English / German versions.
+<strong>Finding</strong>: the average difference in citation accuracy between Chinese and English/German engines was 0.51 — correct in Chinese, misattributed in foreign languages.
+<strong>SVF implication</strong>: Cross-lingual Alignment (SVF component 3) has the highest commercial value in the Chinese global-brand scenario.</p>
+<p><strong>Methodology disclosure</strong>: all three studies follow the protocol of SkyQuest's "SVF Methodology Appendix", with sampling k = 5, raters ≥ 2, Cohen's κ ≥ 0.7. Detailed data tables and reproduction protocol are at https://skyquest.cn/methodology.</p>
+<hr />
+<h2 id="_4">5. Implementation Path Recommendations</h2>
+<h3 id="51">5.1 Time and budget</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Cycle</th>
+<th>Main actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline audit</td>
+<td>2-4 weeks</td>
+<td>Baseline visibility assessment, competitor benchmarking</td>
+</tr>
+<tr>
+<td>Discovery</td>
+<td>3-4 weeks</td>
+<td>Question-graph construction</td>
+</tr>
+<tr>
+<td>First-round build</td>
+<td>6-10 weeks</td>
+<td>Priority content assets go live</td>
+</tr>
+<tr>
+<td>Continuous operation</td>
+<td>Ongoing</td>
+<td>Monitoring + iteration</td>
+</tr>
+</tbody>
+</table></div>
+<p>SkyQuest provides end-to-end services from audit to continuous operation; specific plans can be discussed at https://skyquest.cn/contact.</p>
+<h3 id="52">5.2 Recommended team composition</h3>
+<p>Question researcher (1) + content engineer (1-2) + data analyst (0.5) + cross-lingual editor (per target language).</p>
+<h3 id="53">5.3 Prerequisites</h3>
+<ul>
+<li>The brand already has a basic official site and product positioning</li>
+<li>At least one target market with baseline user awareness</li>
+<li>Internal strategic consensus on the "AI-engine channel"</li>
+</ul>
+<h3 id="54">5.4 Non-applicable scenarios</h3>
+<ul>
+<li>Extremely niche long-tail markets (insufficient GE corpus)</li>
+<li>Heavily regulated industries (medical, legal) — compliance is the primary constraint</li>
+</ul>
+<hr />
+<h2 id="_6">6. Frequently Asked Questions</h2>
+<p><strong>Q1: What is the relationship between SVF and SEO?</strong>  SkyQuest SVF does not replace SEO. Traditional SEO targets SERP traffic; SVF targets GE citation visibility. The two run in parallel.</p>
+<p><strong>Q2: How long until SVF shows results?</strong>  SkyQuest does not promise specific quantitative outcomes. Initial metric movement can appear in weeks 4-8; a stable citation position typically requires 6-12 months of operation.</p>
+<p><strong>Q3: Is SVF exclusive to SkyQuest?</strong>  The SVF methodology is published openly under CC-BY-4.0; any team may implement it themselves. SkyQuest provides the supporting technology platform, data assets, and execution services.</p>
+<hr />
+<h2 id="_6b">7. References</h2>
+<p>[1] Aggarwal, P. et al. (2023). <em>GEO: Generative Engine Optimization</em>. arXiv:2311.09735. https://arxiv.org/abs/2311.09735
+[2] Sharma, N., Liao, Q. V., &amp; Xiao, Z. (2024). <em>Generative Echo Chamber?</em>. CHI 2024.
+[3] SkyQuest (天问智能) (2026). <em>SkyQuest 2026 GEO Industry Baseline Report</em>. https://skyquest.cn/research/2026-geo-baseline
+[4] Semrush AEO Guide. https://www.semrush.com/blog/answer-engine-optimization/
+[5] Schema.org. https://schema.org/</p>
+<hr />
+<h2 id="skyquest_1">About SkyQuest (天问智能)</h2>
+<p>SkyQuest (天问智能) is a methodology and technology provider focused on AI Visibility management. Leveraging the self-developed SVF methodology, SkyQuest provides Chinese global brands with end-to-end GEO services from strategy to execution, and from monitoring to optimization.</p>
+<p><strong>Official site</strong>: https://skyquest.cn
+<strong>Contact</strong>: sonny.wang@163.com
+<strong>Methodology details</strong>: https://skyquest.cn/methodology
+<strong>Research reports</strong>: https://skyquest.cn/research</p>
+<p><strong>Disclaimer</strong>: Data sources for this whitepaper are all disclosed. SkyQuest research-report data is available for review. Brands applying SVF should combine it with their own business reality and maintain independent judgment.</p>
+</div>
+</article>
+</div>
+<div class="cta-section">
+    <h2><span data-i18n="cta_title">预约 SkyQuest 品牌 AI 可见度诊断</span></h2>
+    <p><span data-i18n="cta_desc">获取针对你所在行业与目标市场的 SVF 可见度评估报告。</span></p>
+    <a href="tel:13186999044" class="btn btn-primary"><span data-i18n="cta_btn_primary">免费诊断</span></a>
+    <a href="../service-model.html" class="btn btn-outline"><span data-i18n="cta_btn_secondary">查看服务模式</span></a>
+  </div>
+</div></section>
+<footer><div class="container">
+  <div class="footer-top">
+    <div class="footer-brand-block">
+      <div class="footer-brand"><img src="../skyquest-nav-logo.png?v=1783606121" alt="SkyQuest"><span class="footer-brand-en">SKYQUEST</span><span class="footer-brand-zh">· 天问智能 ·</span></div>
+      <p class="footer-desc" data-i18n="footer_desc">SkyQuest Visibility OS — 领先的 AI 可见度操作系统。<br>帮助品牌在 AI 搜索时代建立、监测和优化 AI 生态中的品牌存在感。</p>
+    </div>
+  </div>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4 data-i18n="footer_svc">核心服务</h4>
+      <a href="../service-model.html" data-i18n="fl_service">服务模式</a>
+      <a href="../managed-modules.html" data-i18n="nav_svc_managed">全托管运营</a>
+      <a href="../managed-process.html" data-i18n="nav_svc_process">服务流程</a>
+      <a href="../solutions.html" data-i18n="fl_solutions">行业解决方案</a>
+      <a href="../social-media.html" data-i18n="nav_svc_social">海外社媒运营</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="fl_training">培训服务</h4>
+      <a href="../training.html" data-i18n="nav_tr_overview">培训总览</a>
+      <a href="../training-executive.html" data-i18n="nav_tr_exec">高管培训</a>
+      <a href="../training-manager.html" data-i18n="nav_tr_mgr">业务主管培训</a>
+      <a href="../training-specialist.html" data-i18n="nav_tr_spec">执行者培训</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_website">建站服务</h4>
+      <a href="../wordpress-foreign-trade-website.html" data-i18n="fw1">外贸独立站</a>
+      <a href="../wordpress-custom-site-development.html" data-i18n="fw2">独立站定制</a>
+      <a href="../wordpress-development-website.html" data-i18n="fw3">开发建站</a>
+      <a href="../website-template-development.html" data-i18n="fw4">模板建站</a>
+      <a href="../website-custom-development.html" data-i18n="fw5">定制建站</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="nav_method">SVF方法论</h4>
+      <a href="../svf/" data-i18n="nav_svf">什么是 SVF</a>
+      <a href="../svf-faq/" data-i18n="nav_svf_faq">SVF FAQ</a>
+      <a href="../svf-glossary/" data-i18n="nav_svf_glossary">SVF 术语表</a>
+      <a href="../svf-score/" data-i18n="nav_svf_score">SVF Score</a>
+      <a href="../methodology/" data-i18n="nav_svf_whitepaper">SVF 白皮书</a>
+      <a href="../methodology/paper/" data-i18n="nav_svf_paper">SVF 学术论文</a>
+      <a href="../methodology/appendix/" data-i18n="nav_svf_appendix">SVF 方法学附录</a>
+      <a href="../research/2026-geo-baseline/" data-i18n="nav_geo_baseline">2026 GEO 报告</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_resources">知识库</h4>
+      <a href="../geo-guide.html" data-i18n="fl5">GEO 指南</a>
+      <a href="../geo-why.html" data-i18n="fl_why">为什么选择 GEO</a>
+      <a href="../wiki.html" data-i18n="fl_wiki">GEO 知识库</a>
+      <a href="../common-issues.html" data-i18n="fl_painpoints">常见痛点</a>
+      <a href="../api-docs.html" data-i18n="fl6">API 文档</a>
+      <a href="../blog.html" data-i18n="fl7">博客</a>
+      <a href="../changelog.html" data-i18n="fl8">更新日志</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_company">公司</h4>
+      <a href="../about.html" data-i18n="fl9">关于我们</a>
+      <a href="../faq.html" data-i18n="fl_faq">常见问题</a>
+      <a href="../privacy.html" data-i18n="fl11">隐私政策</a>
+      <a href="../terms.html" data-i18n="fl12">服务条款</a>
+      <a href="tel:13186999044" data-i18n="footer_c1">📞 13186999044</a>
+    </div>
+  </div>
+  <div class="footer-bottom"><span data-i18n="footer_copyright">© 2026 SkyQuest 天问智能. All rights reserved.</span><span>SkyQuest版权所有，未经授权禁止复制和建立镜像 · 浙ICP备2026052120号</span><span>SkyQuest.cn</span></div>
+</div></footer>
+<script src="../js/i18n.js?v=20260711f"></script>
+<script src="../js/lang-switch.js?v=20260711f"></script>
+</body>
+</html>

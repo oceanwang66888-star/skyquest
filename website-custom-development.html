@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>定制建站服务 | SkyQuest</title>
+<meta name="description" content="SkyQuest定制建站服务——按业务逻辑从零搭建，信息架构×视觉语言×功能开发全按需求设计。适合追求差异化、有复杂业务需求或长期品牌建设的企业。">
+<meta name="keywords" content="WordPress外贸独立站,WordPress建站,外贸网站建设,英文官网,多语言网站,询盘转化,SkyQuest">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://skyquest.cn/website-custom-development.html">
+<style>
+:root {
+  --bg: #ffffff; --bg-alt: #f5f5f7; --text: #1d1d1f; --text-secondary: #6e6e73;
+  --text-tertiary: #86868b; --accent: #0071e3; --accent-hover: #0077ed;
+  --border: #d2d2d7; --border-light: #e8e8ed;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px;
+  --nav-height: 52px; --max-width: 1200px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; }
+p { text-wrap: pretty; } body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+h1, h2, h3, h4, .nav-logo { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+h1 { text-wrap: balance; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.15; }
+h2 { text-wrap: balance; font-size: clamp(1.5rem, 2.8vw, 2.2rem); line-height: 1.2; margin-bottom: 0.5rem; }
+h3 { font-size: 1.15rem; line-height: 1.3; margin-bottom: 0.35rem; }
+a { color: var(--accent); text-decoration: none; transition: color 0.15s; }
+a:hover { color: var(--accent-hover); }
+.container { max-width: var(--max-width); margin: 0 auto; padding: 0 2rem; }
+.section { padding: 5rem 0; }
+.section-alt { background: var(--bg-alt); }
+.section-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; margin-bottom: 0.75rem; }
+.section-subtitle { font-size: 1.05rem; color: var(--text-secondary); max-width: 600px; margin-bottom: 2.5rem; line-height: 1.65; }
+
+#nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: var(--nav-height); background: rgba(255,255,255,0.8); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px); }
+.nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 2rem; height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.nav-left { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2.5rem); flex: 1; min-width: 0; }
+.nav-logo { font-size: 1.2rem; font-weight: 700; color: var(--text); letter-spacing: -0.03em; }
+.nav-links { display: flex; gap: clamp(0.75rem, 1.4vw, 1.5rem); align-items: center; flex-wrap: nowrap; flex: 1; justify-content: space-evenly; }
+.nav-links a { font-size: 0.82rem; color: var(--text-secondary); font-weight: 450; padding: 0.3rem 0; transition: color 0.15s; white-space: nowrap; }
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 0.75rem; }
+.nav-cta { font-size: 0.78rem; padding: 0.4rem 1.1rem; border-radius: 20px; background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 500; font-family: inherit; transition: all 0.15s; }
+.nav-cta:hover { background: var(--accent-hover); }
+.nav-lang-btn { font-size: 0.78rem; padding: 0.4rem 0.9rem; border-radius: 20px; background: transparent; color: var(--accent); border: 1.5px solid var(--accent); cursor: pointer; font-weight: 500; font-family: inherit; transition: all 0.15s; }
+.nav-lang-btn:hover { background: var(--accent); color: #fff; }
+
+
+
+/* Unified navigation controls */
+.lang-switch {
+  font-size: 0.78rem; color: var(--text-secondary); background: var(--bg-alt);
+  border: 1px solid var(--border-light); border-radius: 20px;
+  padding: 0.35rem 0.9rem; cursor: pointer; font-weight: 500;
+  font-family: inherit; transition: all 0.15s;
+}
+.lang-switch:hover { color: var(--text); border-color: var(--border); }
+.nav-cta {
+  font-size: 0.78rem; padding: 0.4rem 1.1rem; border-radius: 20px;
+  background: var(--accent); color: #fff; border: none; cursor: pointer;
+  font-weight: 500; font-family: inherit; transition: all 0.15s;
+}
+.nav-cta:hover { background: var(--accent-hover); }
+
+/* Dropdown Navigation */
+.nav-dropdown { position: relative; }
+.nav-dropdown > a { cursor: default; }
+.nav-dropdown-menu {
+  position: absolute; top: 100%; left: -1rem; z-index: 110;
+  background: rgba(255,255,255,0.95); backdrop-filter: saturate(1.8) blur(20px);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
+  min-width: 160px; padding: 0.5rem 0; opacity: 0; visibility: hidden;
+  transform: translateY(-8px); transition: all 0.2s ease;
+}
+.nav-dropdown:hover .nav-dropdown-menu,
+.nav-dropdown:focus-within .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+.nav-dropdown-menu a {
+  display: block; padding: 0.5rem 1.5rem;
+  font-size: 0.8rem; color: var(--text-secondary);
+  white-space: nowrap; font-weight: 400;
+}
+.nav-dropdown-menu a:hover { background: rgba(0,0,0,0.04); color: var(--text); }
+
+#hero { padding-top: calc(var(--nav-height) + 4rem); padding-bottom: 3rem; }
+.hero-inner { max-width: 800px; margin: 0 auto; text-align: center; }
+.hero-inner h1 { margin-bottom: 1rem; }
+.hero-inner p { font-size: 1.1rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 2rem; }
+.hero-inner p.lead { font-size: 1.15rem; line-height: 1.75; margin-bottom: 1.5rem; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-bottom: 2rem; }
+.hero-tags span { font-size: 0.8rem; padding: 0.4rem 1rem; border-radius: 20px; background: rgba(0,113,227,0.06); color: var(--accent); font-weight: 500; border: 1px solid rgba(0,113,227,0.15); }
+
+.btn { padding: 0.75rem 1.6rem; border-radius: 28px; font-size: 0.9rem; font-weight: 500; font-family: inherit; cursor: pointer; border: none; transition: all 0.15s; letter-spacing: -0.01em; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+.card { padding: 2rem; border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--border-light); transition: transform 0.2s, box-shadow 0.2s; }
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.card h3 { font-size: 1.05rem; }
+.card p { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.65; }
+.card-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(0,113,227,0.06); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; font-size: 1.2rem; }
+.card-num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; margin-bottom: 1rem; }
+
+.process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.process-step { padding: 2rem 1.5rem; border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--border-light); text-align: center; }
+.process-num { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; margin: 0 auto 1rem; }
+.process-step h4 { font-size: 0.95rem; margin-bottom: 0.4rem; }
+.process-step p { color: var(--text-secondary); font-size: 0.82rem; line-height: 1.55; }
+.scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.scenario-item { padding: 1.25rem; border-radius: var(--radius-md); background: var(--bg-alt); text-align: center; font-weight: 500; font-size: 0.9rem; }
+.tech-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.tech-tags span { font-size: 0.8rem; padding: 0.4rem 0.9rem; border-radius: 20px; background: rgba(0,113,227,0.05); color: var(--text-secondary); border: 1px solid var(--border-light); }
+
+.module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
+.module-card { padding: 2rem; border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--border-light); display: flex; gap: 1.25rem; transition: transform 0.2s, box-shadow 0.2s; }
+.module-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.module-num { min-width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #0071e3, #42a5f5); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; }
+.module-card h3 { font-size: 1.05rem; }
+.module-card p { color: var(--text-secondary); font-size: 0.87rem; line-height: 1.6; }
+
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+.pricing-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem; }
+.pricing-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+.pricing-card { padding: 2rem; border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--border-light); text-align: center; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; }
+.pricing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.pricing-card.featured { border: 2px solid var(--accent); position: relative; }
+.pricing-card.featured::before { content: '热门'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 1rem; border-radius: 12px; letter-spacing: 0.04em; }
+.pricing-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.pricing-price { font-size: 2rem; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+.pricing-unit { font-size: 0.85rem; color: var(--text-tertiary); margin-bottom: 1rem; }
+.pricing-desc { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6; flex: 1; margin-bottom: 1.5rem; }
+.pricing-card .btn { margin-top: auto; }
+
+.trinity { padding: 2.5rem; border-radius: var(--radius-xl); background: linear-gradient(135deg, #0071e3 0%, #42a5f5 100%); color: #fff; text-align: center; margin: 3rem 0; }
+.trinity h2 { color: #fff; font-size: 1.6rem; margin-bottom: 0.75rem; }
+.trinity p { font-size: 1rem; line-height: 1.7; opacity: 0.95; max-width: 800px; margin: 0 auto; }
+.trinity-badge { display: inline-block; font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 12px; background: rgba(255,255,255,0.2); margin-bottom: 1rem; letter-spacing: 0.04em; font-weight: 600; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 2rem 0; }
+table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 0.88rem; }
+thead th { background: var(--bg-alt); padding: 0.9rem 1rem; text-align: left; font-weight: 600; border-bottom: 2px solid var(--border); white-space: nowrap; }
+thead th:first-child { border-radius: var(--radius-sm) 0 0 0; }
+thead th:last-child { border-radius: 0 var(--radius-sm) 0 0; }
+tbody td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text-secondary); }
+tbody td:first-child { font-weight: 500; color: var(--text); white-space: nowrap; }
+tbody tr:hover { background: var(--bg-alt); }
+
+.faq-list { max-width: 760px; margin: 0 auto; }
+.faq-item { border-bottom: 1px solid var(--border-light); }
+.faq-item:first-child { border-top: 1px solid var(--border-light); }
+.faq-q { padding: 1.25rem 0; font-size: 1rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+.faq-q:hover { color: var(--accent); }
+.faq-q::after { content: '+'; font-size: 1.4rem; font-weight: 300; color: var(--text-tertiary); }
+.faq-a { max-height: 0; overflow: hidden; transition: max-height 0.4s; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7; }
+.faq-item.open .faq-a { max-height: 600px; padding-bottom: 1.25rem; }
+.faq-item.open .faq-q::after { content: '-'; }
+
+footer { background: var(--bg-alt); border-top: 1px solid var(--border-light); padding: 4.5rem 0 2rem; }
+.footer-brand { font-size: 1.15rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 0.6rem; }
+.footer-brand img { height: 28px; width: auto; }
+.footer-desc { color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.7rem; line-height: 1.7; max-width: 480px; }
+.footer-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2rem; margin-bottom: 3rem; }
+.footer-col h4 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 1rem; font-weight: 600; }
+.footer-col a { display: block; color: var(--text-secondary); font-size: 0.84rem; padding: 0.32rem 0; transition: color 0.15s; white-space: nowrap; }
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom { border-top: 1px solid var(--border-light); padding-top: 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.78rem; color: var(--text-tertiary); }
+.footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; flex-wrap: wrap; padding-bottom: 2.5rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); }
+.footer-brand img { height: 28px; width: auto; }
+.footer-cta { font-size: 0.82rem; padding: 0.55rem 1.4rem; border-radius: 22px; background: transparent; color: var(--text); border: 1px solid var(--border); cursor: pointer; font-weight: 500; font-family: inherit; transition: all 0.2s; white-space: nowrap; }
+.footer-cta:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Hamburger Menu */
+.hamburger { display: none; flex-direction: column; justify-content: center; align-items: center; width: 44px; height: 44px; background: none; border: none; cursor: pointer; padding: 8px; gap: 5px; z-index: 101; }
+.hamburger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+.hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+.mobile-nav-overlay { display: none; position: fixed; top: var(--nav-height); left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 99; flex-direction: column; padding: 2rem; overflow-y: auto; }
+.mobile-nav-overlay.active { display: flex; }
+.mobile-nav-overlay a { font-size: 1.1rem; color: var(--text); padding: 0.75rem 0; border-bottom: 1px solid var(--border-light); text-decoration: none; font-weight: 500; }
+.mobile-nav-overlay a:hover { color: var(--accent); }
+
+@media (max-width: 900px) {
+  .container { padding: 0 1.5rem; } .nav-inner { padding: 0 1.5rem; } .nav-links { display: none; } .hamburger { display: flex; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; } .process-grid { grid-template-columns: repeat(2, 1fr); }
+  .module-grid { grid-template-columns: 1fr; } .pricing-duo { grid-template-columns: 1fr; } .pricing-trio { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .container { padding: 0 1.25rem; } .nav-inner { padding: 0 1.25rem; }
+  .footer-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+  .process-grid { grid-template-columns: 1fr; } h1 { font-size: clamp(1.5rem, 5vw, 2rem); }
+  .pricing-grid, .cards-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+<link rel="stylesheet" href="nav-tech.css?v=20260711f">
+</head>
+<body onselectstart="return false" oncontextmenu="return false" oncopy="return false">
+<div id="nav"><div class="nav-inner">
+  <div class="nav-left">
+    <a href="index.html" class="nav-logo" data-i18n="brand">SkyQuest</a>
+    <div class="nav-links">
+      <a href="index.html#features" data-i18n="nav_features">功能</a>
+      <a href="solutions.html" data-i18n="nav_cases">解决方案</a>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_svc">核心服务</a>
+        <div class="nav-dropdown-menu">
+          <a href="service-model.html" data-i18n="nav_service">服务模式</a>
+          <a href="managed-modules.html" data-i18n="nav_svc_managed">全托管运营</a>
+          <a href="managed-process.html" data-i18n="nav_svc_process">服务流程</a>
+          <a href="training.html" data-i18n="nav_svc_training">GEO 培训</a>
+          <a href="social-media.html" data-i18n="nav_svc_social">海外社媒运营</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_website">网站建设</a>
+        <div class="nav-dropdown-menu">
+          <a href="wordpress-foreign-trade-website.html" data-i18n="nav_web1">外贸独立站</a>
+          <a href="wordpress-custom-site-development.html" data-i18n="nav_web2">独立站定制</a>
+          <a href="wordpress-development-website.html" data-i18n="nav_web3">开发建站</a>
+          <a href="website-template-development.html" data-i18n="nav_web4">模板建站</a>
+          <a href="website-custom-development.html" data-i18n="nav_web5">定制建站</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_method">SVF方法论</a>
+        <div class="nav-dropdown-menu">
+          <a href="svf/" data-i18n="nav_svf">什么是 SVF</a>
+          <a href="svf-faq/" data-i18n="nav_svf_faq">SVF FAQ</a>
+          <a href="svf-glossary/" data-i18n="nav_svf_glossary">SVF 术语表</a>
+          <a href="svf-score/" data-i18n="nav_svf_score">SVF Score</a>
+          <a href="methodology/" data-i18n="nav_svf_whitepaper">SVF 白皮书</a>
+          <a href="methodology/paper/" data-i18n="nav_svf_paper">SVF 学术论文</a>
+          <a href="methodology/appendix/" data-i18n="nav_svf_appendix">SVF 方法学附录</a>
+          <a href="research/2026-geo-baseline/" data-i18n="nav_geo_baseline">2026 GEO 行业基线报告</a>
+        </div>
+      </div>
+<a href="faq.html" data-i18n="nav_faq">常见问题</a>
+      <a href="blog.html" data-i18n="nav_blog">博客</a>
+      <a href="about.html" data-i18n="nav_about">关于我们</a>
+      <a href="tel:13186999044" data-i18n="nav_contact">📞 13186999044</a>
+    </div>
+  </div>
+  
+<button class="hamburger" aria-label="菜单"><span></span><span></span><span></span></button>
+  <div class="nav-right">
+    <button class="lang-switch" id="langToggle" onclick="toggleLang()" aria-label="Switch language">EN</button>
+    <button class="nav-cta" data-i18n="nav_cta" onclick="location.href='tel:13186999044'">致电 13186999044</button>
+  </div>
+</div></div>
+<section id="hero"><div class="container"><div class="hero-inner">
+  <h1 data-i18n="p_title">定制建站</h1>
+  <p class="lead" data-i18n="p_subtitle">不是选模板、不是拼插件——SkyQuest 定制建站围绕你的业务逻辑、品牌战略和长期增长目标，从信息架构到视觉语言、从前端交互到后台模块，每一处都按需求设计。适合追求差异化、有复杂业务需求或长期品牌建设的企业。</p>
+  <div class="hero-tags">
+    <span data-i18n="p_tag1">按需设计</span><span data-i18n="p_tag2">差异化体验</span><span data-i18n="p_tag3">结构可扩展</span><span data-i18n="p_tag4">源码可交付</span>
+  </div>
+  <button class="btn btn-primary" onclick="location.href='tel:13186999044'" data-i18n="btn_consult_tel">立即咨询 13186999044</button>
+</div></div></section>
+
+<section class="section"><div class="container">
+  <div class="section-label" data-i18n="p_s1_label">定制优势</div>
+  <h2 data-i18n="p_s1_title">不是"做得更多"，而是"做得更对"</h2>
+  <p class="section-subtitle" data-i18n="p_s1_sub">定制建站的核心不是功能堆砌，而是围绕你的业务目标做精准匹配。</p>
+  <div class="cards-grid">
+    <div class="card"><div class="card-num">1</div><h3 data-i18n="p_c1_t">按业务定制的信息架构</h3><p data-i18n="p_c1_d">不是通用的"首页-关于-产品-联系"，而是从你的业务逻辑出发设计信息架构。B2B和B2C的浏览路径完全不同，服务型和产品型的重点页面也不同——你的网站结构反映你的业务结构。</p></div>
+    <div class="card"><div class="card-num">2</div><h3 data-i18n="p_c2_t">专属视觉语言</h3><p data-i18n="p_c2_d">模板和主题往往有强烈的"出处感"——一眼就能看出用的是哪个框架。定制建站从品牌VI出发，建立专属于你的视觉语言：配色体系、字体层级、动效风格、留白节奏——这些细节构成品牌的数字质感。</p></div>
+    <div class="card"><div class="card-num">3</div><h3 data-i18n="p_c3_t">功能按需开发</h3><p data-i18n="p_c3_d">不是"有这些插件，所以你做这些功能"，而是"你需要这些功能，所以这样开发"。会员系统、询盘管理、产品配置器、数据驾驶舱——功能从你的业务流程中生长出来，而不是在现成的功能列表里做选择题。</p></div>
+    <div class="card"><div class="card-num">4</div><h3 data-i18n="p_c4_t">长期可维护</h3><p data-i18n="p_c4_d">代码规范、组件化架构、完整文档注释——让后来的开发者和维护团队能快速上手。我们不写"一次性代码"，因为你的网站不是用三年就扔的项目，而是企业长期运营的数字资产。</p></div>
+  </div>
+</div></section>
+
+<section class="section section-alt"><div class="container"><div class="trinity">
+  <div class="trinity-badge" data-i18n="trinity_badge">SkyQuest 三位一体优势</div>
+  <h2 data-i18n="trinity_title">建站 × 访客分析 × AI 可见度</h2>
+  <p data-i18n="trinity_desc">同行只交付代码，SkyQuest 交付完整闭环——建得好看、分析得清楚、AI 引擎搜得到。从网站上线第一天起，你就知道流量从哪来、客户在看什么、品牌在 ChatGPT、Gemini 等 AI 引擎中有没有存在感。</p>
+</div></div></section>
+
+<section class="section"><div class="container">
+  <div class="section-label" data-i18n="p_s2_label">服务流程</div>
+  <h2 data-i18n="p_s2_title">结构化的定制流程</h2>
+  <p class="section-subtitle" data-i18n="p_s2_sub">从咨询到交付，每一步都可预期、可追溯。</p>
+  <div class="process-grid">
+    <div class="process-step"><div class="process-num">1</div><h4 data-i18n="p_step1_t">需求诊断（1-3天）</h4><p data-i18n="p_step1_d">深度访谈 + 竞品分析 + 用户画像梳理。不只是"你要什么功能"，更是"你的客户需要什么体验"。</p></div>
+    <div class="process-step"><div class="process-num">2</div><h4 data-i18n="p_step2_t">策略方案（3-5天）</h4><p data-i18n="p_step2_d">信息架构图 + 页面树 + 功能清单 + 技术选型。在动手写代码之前，确保所有关键决策已经对齐。</p></div>
+    <div class="process-step"><div class="process-num">3</div><h4 data-i18n="p_step3_t">视觉设计（5-7天）</h4><p data-i18n="p_step3_d">从情绪板到高保真原型。每一页的设计都对应信息架构中的明确目标，不为了好看而设计，为了转化而设计。</p></div>
+    <div class="process-step"><div class="process-num">4</div><h4 data-i18n="p_step4_t">开发交付（15-25天）</h4><p data-i18n="p_step4_d">分里程碑开发与验收。每完成一个模块即交付测试，而非等到全部完工才发现方向偏差。</p></div>
+  </div>
+</div></section>
+
+<section class="section section-alt"><div class="container">
+  <div class="section-label" data-i18n="p_s3_label">定价方案</div>
+  <h2 data-i18n="p_s3_title">透明定价，三级方案</h2>
+  <p class="section-subtitle" data-i18n="p_s3_sub">按项目规模和复杂度给出明确报价，不含隐形收费。</p>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="pricing-name" data-i18n="p_price1_n">基础定制</div><div class="pricing-price" data-i18n="p_price1_price">¥9,888</div><div class="pricing-unit">一次性建站</div>
+      <p class="pricing-desc" data-i18n="p_price1_d">适合品牌官网 / 服务型展示站。包含：定制信息架构 + 专属视觉设计 + 5-8页面开发 + 移动端适配 + 基础SEO + 后台培训。</p>
+      <button class="btn btn-primary" onclick="location.href='tel:13186999044'" data-i18n="p_btn">咨询方案</button>
+    </div>
+    <div class="pricing-card featured">
+      <div class="pricing-name" data-i18n="p_price2_n">进阶定制</div><div class="pricing-price" data-i18n="p_price2_price">¥18,888</div><div class="pricing-unit">一次性建站</div>
+      <p class="pricing-desc" data-i18n="p_price2_d">适合内容运营型 / B2B企业站。在基础版上增加：SEO策略 + 博客/资源模块 + 询盘系统 + 多语言框架 + 数据分析面板。</p>
+      <button class="btn btn-primary" onclick="location.href='tel:13186999044'" data-i18n="p_btn">咨询方案</button>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-name" data-i18n="p_price3_n">深度定制</div><div class="pricing-price" data-i18n="p_price3_price">¥28,888+</div><div class="pricing-unit">一次性建站</div>
+      <p class="pricing-desc" data-i18n="p_price3_d">适合复杂业务 / 平台级项目。包含：全功能定制 + 会员/支付系统 + API集成 + 性能深度优化 + 第三方系统对接 + 长期迭代合作。</p>
+      <button class="btn btn-primary" onclick="location.href='tel:13186999044'" data-i18n="p_btn">咨询方案</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="section-label" data-i18n="p_s4_label">技术能力</div>
+  <h2 data-i18n="p_s4_title">我们使用的技术栈</h2>
+  <p class="section-subtitle" data-i18n="p_s4_sub">覆盖从前端到后端、从架构到运维的全链路技术能力。</p>
+  <div class="tech-tags">
+    <span data-i18n="p_tech1">WordPress / 自定义主题</span><span data-i18n="p_tech2">Gutenberg / ACF</span><span data-i18n="p_tech3">WooCommerce</span>
+    <span data-i18n="p_tech4">REST API</span><span data-i18n="p_tech5">PHP / MySQL</span><span data-i18n="p_tech6">JS / React</span>
+    <span data-i18n="p_tech7">多语言方案</span><span data-i18n="p_tech8">CDN / 性能</span><span data-i18n="p_tech9">安全加固</span>
+  </div>
+</div></section>
+
+<section class="section section-alt"><div class="container">
+  <h2 data-i18n="p_faq_label">常见问题</h2>
+    <div class="faq-list">
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')" data-i18n="wcdev_faq1_q">定制建站适合哪些企业？</div><div class="faq-a" data-i18n="wcdev_faq1_a">适合重视品牌差异化、有复杂业务流程、需要会员/支付/询盘/数据接口等功能，或希望网站作为长期数字资产运营的企业。</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')" data-i18n="wcdev_faq2_q">定制建站和模板建站最大的区别是什么？</div><div class="faq-a" data-i18n="wcdev_faq2_a">模板建站从现成框架出发，定制建站从业务逻辑出发。定制站的信息架构、视觉系统、后台模块和扩展能力都围绕你的业务设计。</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')" data-i18n="wcdev_faq3_q">定制建站周期多久？</div><div class="faq-a" data-i18n="wcdev_faq3_a">基础定制通常 15-25 个工作日；涉及复杂交互、系统对接或多语言内容的项目会根据范围延长，并在项目启动前明确排期。</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')" data-i18n="wcdev_faq4_q">价格为什么比模板建站高？</div><div class="faq-a" data-i18n="wcdev_faq4_a">定制建站包含需求诊断、信息架构、视觉设计、前后端开发、测试部署和交付文档，投入的是完整项目能力，而不只是页面搭建。</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')" data-i18n="wcdev_faq5_q">上线后还能继续迭代吗？</div><div class="faq-a" data-i18n="wcdev_faq5_a">可以。我们会保留清晰的代码结构和交付文档，后续可根据数据反馈增加页面、功能模块或系统接口。</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')" data-i18n="wcdev_faq6_q">是否支持第三方系统对接？</div><div class="faq-a" data-i18n="wcdev_faq6_a">支持。可对接 CRM、ERP、支付、邮件营销、表单系统、物流系统和数据分析平台等。</div></div>
+  </div></div></section>
+
+<footer><div class="container">
+  <div class="footer-top">
+    <div class="footer-brand-block">
+      <div class="footer-brand"><img src="skyquest-nav-logo.png?v=1783606121" alt="SkyQuest"><span class="footer-brand-en">SKYQUEST</span><span class="footer-brand-zh">· 天问智能 ·</span></div>
+      <p class="footer-desc" data-i18n="footer_desc">SkyQuest Visibility OS — 领先的 AI 可见度操作系统。<br>帮助品牌在 AI 搜索时代建立、监测和优化 AI 生态中的品牌存在感。</p>
+    </div>
+  </div>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4 data-i18n="footer_svc">核心服务</h4>
+      <a href="service-model.html" data-i18n="fl_service">服务模式</a>
+      <a href="managed-modules.html" data-i18n="nav_svc_managed">全托管运营</a>
+      <a href="managed-process.html" data-i18n="nav_svc_process">服务流程</a>
+      <a href="solutions.html" data-i18n="fl_solutions">行业解决方案</a>
+      <a href="social-media.html" data-i18n="nav_svc_social">海外社媒运营</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="fl_training">培训服务</h4>
+      <a href="training.html" data-i18n="nav_tr_overview">培训总览</a>
+      <a href="training-executive.html" data-i18n="nav_tr_exec">高管培训</a>
+      <a href="training-manager.html" data-i18n="nav_tr_mgr">业务主管培训</a>
+      <a href="training-specialist.html" data-i18n="nav_tr_spec">执行者培训</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_website">建站服务</h4>
+      <a href="wordpress-foreign-trade-website.html" data-i18n="fw1">外贸独立站</a>
+      <a href="wordpress-custom-site-development.html" data-i18n="fw2">独立站定制</a>
+      <a href="wordpress-development-website.html" data-i18n="fw3">开发建站</a>
+      <a href="website-template-development.html" data-i18n="fw4">模板建站</a>
+      <a href="website-custom-development.html" data-i18n="fw5">定制建站</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="nav_method">SVF方法论</h4>
+      <a href="svf/" data-i18n="nav_svf">什么是 SVF</a>
+      <a href="svf-faq/" data-i18n="nav_svf_faq">SVF FAQ</a>
+      <a href="svf-glossary/" data-i18n="nav_svf_glossary">SVF 术语表</a>
+      <a href="svf-score/" data-i18n="nav_svf_score">SVF Score</a>
+      <a href="methodology/" data-i18n="nav_svf_whitepaper">SVF 白皮书</a>
+      <a href="methodology/paper/" data-i18n="nav_svf_paper">SVF 学术论文</a>
+      <a href="methodology/appendix/" data-i18n="nav_svf_appendix">SVF 方法学附录</a>
+      <a href="research/2026-geo-baseline/" data-i18n="nav_geo_baseline">2026 GEO 报告</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_resources">知识库</h4>
+      <a href="geo-guide.html" data-i18n="fl5">GEO 指南</a>
+      <a href="geo-why.html" data-i18n="fl_why">为什么选择 GEO</a>
+      <a href="wiki.html" data-i18n="fl_wiki">GEO 知识库</a>
+      <a href="common-issues.html" data-i18n="fl_painpoints">常见痛点</a>
+      <a href="api-docs.html" data-i18n="fl6">API 文档</a>
+      <a href="blog.html" data-i18n="fl7">博客</a>
+      <a href="changelog.html" data-i18n="fl8">更新日志</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_company">公司</h4>
+      <a href="about.html" data-i18n="fl9">关于我们</a>
+      <a href="faq.html" data-i18n="fl_faq">常见问题</a>
+      <a href="privacy.html" data-i18n="fl11">隐私政策</a>
+      <a href="terms.html" data-i18n="fl12">服务条款</a>
+      <a href="tel:13186999044" data-i18n="footer_c1">📞 13186999044</a>
+    </div>
+  </div>
+  <div class="footer-bottom"><span data-i18n="footer_copyright">© 2026 SkyQuest 天问智能. All rights reserved.</span><span>SkyQuest版权所有，未经授权禁止复制和建立镜像 · 浙ICP备2026052120号</span><span>SkyQuest.cn</span></div>
+</div></footer>
+
+<script src="js/i18n.js?v=20260711f"></script>
+<script src="js/lang-switch.js?v=20260711f"></script>
+</body>
+</html>

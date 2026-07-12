@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>SkyQuest SVF 方法学附录（Methodology Appendix） — SkyQuest</title>
+<meta name="description" content="同一 (问题 × 引擎 × 语种) 元组在同一采样点执行 k = 5 次独立查询（清空上下文），用于估计 GE 输出的随机性。默认最小可接受 k = 3，大规模研究建议 k ≥ 10。">
+<style>
+:root {
+  --bg: #ffffff; --bg-alt: #f5f5f7; --bg-card: #ffffff;
+  --text: #1d1d1f; --text-secondary: #6e6e73; --text-tertiary: #86868b;
+  --accent: #0071e3; --accent-hover: #0077ed; --border: #d2d2d7; --border-light: #e8e8ed;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04); --shadow-md: 0 4px 16px rgba(0,0,0,0.06); --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px; --nav-height: 52px; --max-width: 1200px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+h1, h2, h3, h4, .nav-logo, .lang-switch { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+h1 { text-wrap: balance; font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: 1.15; margin-bottom: 0.75rem; }
+h2 { text-wrap: balance; font-size: clamp(1.5rem, 2.8vw, 2rem); line-height: 1.2; margin-bottom: 0.5rem; margin-top: 3rem; }
+h3 { font-size: 1.15rem; line-height: 1.3; margin-bottom: 0.5rem; margin-top: 2rem; }
+h4 { font-size: 1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+a { color: var(--accent); text-decoration: none; transition: color 0.15s; }
+a:hover { color: var(--accent-hover); }
+img { max-width: 100%; display: block; }
+.container { max-width: var(--max-width); margin: 0 auto; padding: 0 2rem; }
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: var(--nav-height);
+  background: rgba(255,255,255,0.8); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px);
+}
+.nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 2rem; height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.nav-left { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2.5rem); flex: 1; min-width: 0; }
+.nav-logo { font-size: 1.2rem; font-weight: 700; color: var(--text); letter-spacing: -0.03em; }
+.nav-links { display: flex; gap: clamp(0.75rem, 1.4vw, 1.5rem); align-items: center; flex-wrap: nowrap; flex: 1; justify-content: space-evenly; }
+.nav-links a { font-size: 0.82rem; color: var(--text-secondary); font-weight: 450; padding: 0.3rem 0; transition: color 0.15s; white-space: nowrap; }
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 0.75rem; }
+.lang-switch { font-size: 0.78rem; color: var(--text-secondary); background: var(--bg-alt); border: 1px solid var(--border-light); border-radius: 20px; padding: 0.35rem 0.9rem; cursor: pointer; font-weight: 500; transition: all 0.15s; }
+.lang-switch:hover { color: var(--text); border-color: var(--border); }
+.nav-cta { font-size: 0.78rem; padding: 0.4rem 1.1rem; border-radius: 20px; background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 500; font-family: inherit; transition: all 0.15s; }
+.nav-cta:hover { background: var(--accent-hover); }
+.nav-dropdown { position: relative; }
+.nav-dropdown > a { cursor: default; }
+.nav-dropdown-menu {
+  position: absolute; top: 100%; left: -1rem; z-index: 110;
+  background: rgba(255,255,255,0.95); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 1px solid var(--border-light);
+  min-width: 160px; padding: 0.5rem 0; opacity: 0; visibility: hidden;
+  transform: translateY(-8px); transition: all 0.2s ease;
+}
+.nav-dropdown:hover .nav-dropdown-menu, .nav-dropdown:focus-within .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+.nav-dropdown-menu a { display: block; padding: 0.5rem 1.5rem; font-size: 0.8rem; color: var(--text-secondary); white-space: nowrap; font-weight: 400; }
+.nav-dropdown-menu a:hover { background: rgba(0,0,0,0.04); color: var(--text); }
+.page-content { padding-top: calc(var(--nav-height) + 3rem); padding-bottom: 5rem; }
+.breadcrumb { font-size: 0.82rem; color: var(--text-tertiary); margin-bottom: 1.5rem; }
+.breadcrumb a { color: var(--text-tertiary); }
+.breadcrumb a:hover { color: var(--accent); }
+.breadcrumb span { color: var(--text-secondary); }
+.hero-header { margin-bottom: 3rem; }
+.hero-header p { font-size: 1.05rem; color: var(--text-secondary); max-width: 700px; line-height: 1.7; }
+
+.article { font-size: 1rem; line-height: 1.8; color: var(--text); }
+.article h2 { margin-top: 3rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border-light); }
+.article h3 { margin-top: 2.2rem; }
+.article h4 { margin-top: 1.6rem; }
+.article p { margin-bottom: 1.1rem; }
+.article ul, .article ol { margin: 1.2rem 0 1.2rem 1.8rem; }
+.article li { margin-bottom: 0.6rem; }
+.article li > ul, .article li > ol { margin-top: 0.4rem; }
+.article blockquote { border-left: 3px solid var(--accent); padding: 0.5rem 0 0.5rem 1.2rem; margin: 1.5rem 0; color: var(--text-secondary); background: var(--bg-alt); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.article blockquote p { margin-bottom: 0.4rem; }
+.article blockquote p:last-child { margin-bottom: 0; }
+.article code { background: var(--bg-alt); padding: 0.15rem 0.4rem; border-radius: 4px; font-family: 'SF Mono', Menlo, Monaco, Consolas, monospace; font-size: 0.88em; }
+.article pre { background: var(--bg-alt); padding: 1.2rem; border-radius: var(--radius-md); overflow-x: auto; margin: 1.5rem 0; font-size: 0.88rem; }
+.article pre code { background: none; padding: 0; }
+.article table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.92rem; }
+.article th, .article td { border: 1px solid var(--border-light); padding: 0.75rem 1rem; text-align: left; vertical-align: top; }
+.article th { background: var(--bg-alt); font-weight: 600; }
+.article tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+.article .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.5rem 0; }
+.article .table-wrap table { margin: 0; min-width: 600px; }
+.article img { margin: 1.5rem 0; border-radius: var(--radius-md); }
+.article strong { font-weight: 600; }
+.article hr { border: none; border-top: 1px solid var(--border-light); margin: 2.5rem 0; }
+.article sup { font-size: 0.75em; }
+
+.cta-section { text-align: center; padding: 4rem 2rem; margin-top: 3rem; border-radius: var(--radius-xl); background: linear-gradient(135deg, #0071e3, #42a5f5); color: #fff; }
+.cta-section h2 { color: #fff; margin-top: 0; font-size: 1.6rem; }
+.cta-section p { color: rgba(255,255,255,0.9); font-size: 1rem; margin-bottom: 1.5rem; }
+.btn { padding: 0.75rem 1.6rem; border-radius: 28px; font-size: 0.9rem; font-weight: 500; font-family: inherit; cursor: pointer; border: none; transition: all 0.15s; letter-spacing: -0.01em; display: inline-block; margin: 0 0.5rem; }
+.btn-primary { background: #fff; color: var(--accent); }
+.btn-primary:hover { background: rgba(255,255,255,0.9); transform: translateY(-1px); }
+.btn-outline { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.6); }
+.btn-outline:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+
+footer { background: var(--bg-alt); border-top: 1px solid var(--border-light); padding: 4.5rem 0 2rem; }
+.footer-brand { font-size: 1.15rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 0.6rem; }
+.footer-brand img { height: 28px; width: auto; }
+.footer-desc { color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.7rem; line-height: 1.7; max-width: 480px; }
+.footer-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2rem; margin-bottom: 3rem; }
+.footer-col h4 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 1rem; font-weight: 600; }
+.footer-col a { display: block; color: var(--text-secondary); font-size: 0.84rem; padding: 0.32rem 0; transition: color 0.15s; white-space: nowrap; }
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom { border-top: 1px solid var(--border-light); padding-top: 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.78rem; color: var(--text-tertiary); }
+.footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; flex-wrap: wrap; padding-bottom: 2.5rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); }
+.footer-brand img { height: 28px; width: auto; }
+.footer-cta { font-size: 0.82rem; padding: 0.55rem 1.4rem; border-radius: 22px; background: transparent; color: var(--text); border: 1px solid var(--border); cursor: pointer; font-weight: 500; font-family: inherit; transition: all 0.2s; white-space: nowrap; }
+.footer-cta:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.footer-brand img { height: 28px; width: auto; margin: 0; }
+
+@media (max-width: 1024px) {
+  .container { padding: 0 1.75rem; }
+  .nav-inner { padding: 0 1.75rem; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+@media (max-width: 900px) {
+  .container { padding: 0 1.5rem; }
+  .nav-inner { padding: 0 1.5rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  h1 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); }
+  h2 { font-size: clamp(1.3rem, 2.5vw, 1.7rem); }
+}
+.hamburger { display: none; flex-direction: column; justify-content: center; align-items: center; width: 44px; height: 44px; background: none; border: none; cursor: pointer; padding: 8px; gap: 5px; z-index: 101; }
+.hamburger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+.hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+.mobile-nav-overlay { display: none; position: fixed; top: var(--nav-height); left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 99; flex-direction: column; padding: 2rem; overflow-y: auto; }
+.mobile-nav-overlay.active { display: flex; }
+.mobile-nav-overlay a { font-size: 1.1rem; color: var(--text); padding: 0.75rem 0; border-bottom: 1px solid var(--border-light); text-decoration: none; font-weight: 500; }
+.mobile-nav-overlay a:hover { color: var(--accent); }
+@media (max-width: 768px) {
+  .container { padding: 0 1.25rem; }
+  .nav-inner { padding: 0 1.25rem; }
+  .nav-left { gap: 1rem; }
+  .nav-logo { font-size: 1.05rem; }
+  .nav-right { gap: 0.5rem; }
+  .lang-switch { font-size: 0.72rem; padding: 0.3rem 0.75rem; }
+  h1 { font-size: clamp(1.55rem, 5vw, 1.85rem); line-height: 1.2; margin-bottom: 0.6rem; }
+  h2 { font-size: clamp(1.2rem, 3.5vw, 1.4rem); margin-top: 1.75rem; }
+  h3 { font-size: 1.05rem; }
+  h4 { font-size: 0.95rem; }
+  p, li { font-size: 0.92rem; }
+  .page-content { padding-top: 4.5rem; }
+  .footer-grid { grid-template-columns: 1fr !important; gap: 1.5rem; }
+  .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+  .article table { font-size: 0.85rem; }
+  .article th, .article td { padding: 0.5rem 0.6rem; }
+}
+@media (max-width: 480px) {
+  .container { padding: 0 1rem; }
+  .nav-inner { padding: 0 1rem; }
+  h1 { font-size: clamp(1.35rem, 6.5vw, 1.6rem); }
+  h2 { font-size: clamp(1.08rem, 4.5vw, 1.25rem); }
+  h3 { font-size: 0.98rem; }
+  p, li { font-size: 0.88rem; }
+  .page-content { padding-top: 4rem; }
+  .nav-logo { font-size: 1rem; }
+  .lang-switch { font-size: 0.7rem; padding: 0.25rem 0.65rem; }
+  .breadcrumb { font-size: 0.72rem; }
+}
+@media print { body { display: none !important; } }
+
+.lang-content { display: none; }
+.lang-content[data-lang="zh"] { display: block; }
+html[lang="en"] .lang-content[data-lang="en"] { display: block; }
+html[lang="en"] .lang-content[data-lang="zh"] { display: none; }
+</style>
+<link rel="stylesheet" href="../../nav-tech.css?v=20260711f">
+
+</head>
+<body onselectstart="return false" oncontextmenu="return false" oncopy="return false">
+<div id="nav"><div class="nav-inner">
+  <div class="nav-left">
+    <a href="../../index.html" class="nav-logo" data-i18n="brand">SkyQuest</a>
+    <div class="nav-links">
+      <a href="../../index.html" data-i18n="nav_features">功能</a>
+      <a href="../../solutions.html" data-i18n="nav_cases">解决方案</a>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_svc">核心服务</a>
+        <div class="nav-dropdown-menu">
+          <a href="../../service-model.html" data-i18n="nav_service">服务模式</a>
+          <a href="../../managed-modules.html" data-i18n="nav_svc_managed">全托管运营</a>
+          <a href="../../managed-process.html" data-i18n="nav_svc_process">服务流程</a>
+          <a href="../../training.html" data-i18n="nav_svc_training">GEO 培训</a>
+          <a href="../../social-media.html" data-i18n="nav_svc_social">海外社媒运营</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_website">网站建设</a>
+        <div class="nav-dropdown-menu">
+          <a href="../../wordpress-foreign-trade-website.html" data-i18n="nav_web1">外贸独立站</a>
+          <a href="../../wordpress-custom-site-development.html" data-i18n="nav_web2">独立站定制</a>
+          <a href="../../wordpress-development-website.html" data-i18n="nav_web3">开发建站</a>
+          <a href="../../website-template-development.html" data-i18n="nav_web4">模板建站</a>
+          <a href="../../website-custom-development.html" data-i18n="nav_web5">定制建站</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_method">SVF方法论</a>
+        <div class="nav-dropdown-menu">
+          <a href="../../svf/" data-i18n="nav_svf">什么是 SVF</a>
+          <a href="../../svf-faq/" data-i18n="nav_svf_faq">SVF FAQ</a>
+          <a href="../../svf-glossary/" data-i18n="nav_svf_glossary">SVF 术语表</a>
+          <a href="../../svf-score/" data-i18n="nav_svf_score">SVF Score</a>
+          <a href="../../methodology/" data-i18n="nav_svf_whitepaper">SVF 白皮书</a>
+          <a href="../../methodology/paper/" data-i18n="nav_svf_paper">SVF 学术论文</a>
+          <a href="../../methodology/appendix/" data-i18n="nav_svf_appendix">SVF 方法学附录</a>
+          <a href="../../research/2026-geo-baseline/" data-i18n="nav_geo_baseline">2026 GEO 行业基线报告</a>
+        </div>
+      </div>
+      <a href="../../faq.html" data-i18n="nav_faq">常见问题</a>
+      <a href="../../blog.html" data-i18n="nav_blog">博客</a>
+      <a href="../../about.html" data-i18n="nav_about">关于我们</a>
+      <a href="tel:13186999044" data-i18n="nav_contact">📞 13186999044</a>
+    </div>
+  </div>
+  <button class="hamburger" aria-label="菜单"><span></span><span></span><span></span></button>
+  <div class="nav-right">
+    <button class="lang-switch" id="langToggle" onclick="toggleLang()" aria-label="Switch language">EN</button>
+    <button class="nav-cta" data-i18n="nav_cta" onclick="location.href='tel:13186999044'">致电 13186999044</button>
+  </div>
+</div></div>
+<section class="page-content"><div class="container">
+  <div class="breadcrumb"><a href="../../index.html" data-i18n="bread_home">首页</a> &rsaquo; <a href="../" data-i18n="bread_method">方法论</a> &rsaquo; <span data-i18n="bread_svf_appendix">SVF 方法学附录</span></div>
+  <article class="article"><h1 id="skyquest-svf-methodology-appendix"><span data-i18n="page_appendix_title">SkyQuest SVF 方法学附录</span></h1>
+<h2 id="_1"><span data-i18n="page_appendix_subtitle">可披露的测量与实证协议</span></h2>
+<div class="lang-content" data-lang="zh">
+<p><strong>发布方</strong>：SkyQuest 天问智能研究团队
+<strong>主页</strong>：https://skyquest.cn/methodology/appendix
+<strong>版本</strong>：v1.0 · 2026 年 7 月
+<strong>用途</strong>：本文档为 SkyQuest《SVF 学术论文》《SVF 白皮书》《SkyQuest 2026 GEO 行业基线报告》的技术附录。凡引用 SkyQuest SVF 研究数据的对外内容，均应引用本附录说明测量条件。本文档亦可作为其他团队复现 SVF 研究的操作协议，遵循 CC-BY-4.0 协议公开发布。</p>
+<hr />
+<h2 id="study-design">一、研究设计（Study Design）</h2>
+<h3 id="11">1.1 研究类型</h3>
+<ul>
+<li><strong>单臂前后对比</strong>（single-arm before-after）：默认设计，用于客户项目</li>
+<li><strong>双臂对照</strong>（parallel-arm A/B）：当客户允许保留部分内容不做优化时采用</li>
+<li><strong>合成对照</strong>（synthetic control）：跨行业聚合案例研究</li>
+</ul>
+<h3 id="12">1.2 观测窗口</h3>
+<ul>
+<li><strong>基线期（T0）</strong>：干预前 4 周，每周 3 次采样</li>
+<li><strong>干预期（T1）</strong>：干预启动至评估节点，通常 8-24 周</li>
+<li><strong>稳定期评估</strong>：干预结束后维持 4 周再评估，防止短期波动</li>
+</ul>
+<h3 id="13">1.3 单元与总体</h3>
+<ul>
+<li><strong>观测单元</strong>：单条 (品牌 × 问题 × 引擎 × 语种) 元组</li>
+<li><strong>目标总体</strong>：品牌所在细分行业中，用户在 GE 上可能提问的<strong>行业相关问题</strong>总体</li>
+<li><strong>抽样方式</strong>：分层随机抽样（按问题类型分层：信息型、对比型、决策型、操作型）</li>
+</ul>
+<hr />
+<h2 id="query-set-design">二、问题集构建（Query Set Design）</h2>
+<h3 id="21">2.1 规模</h3>
+<ul>
+<li><strong>核心问题集</strong>：50-100 条，由品牌与研究员共同确认为"必须被引用"的问题</li>
+<li><strong>扩展问题集</strong>：200-500 条，含边缘问题、竞品盲区、追问路径</li>
+<li><strong>对照问题集</strong>：50 条与品牌无关的一般行业问题，用于控制引擎版本更新导致的整体漂移</li>
+</ul>
+<h3 id="22">2.2 生成路径</h3>
+<ol>
+<li>品牌方提供种子问题（≥ 20）</li>
+<li>在 5+ GE 上做种子扩展，每题追问 3 层</li>
+<li>用 embedding 聚类（默认 sentence-transformers/all-MiniLM-L6-v2）去重</li>
+<li>人工审核筛除无关问题</li>
+<li>竞品引用逆向补充：抓取竞品在 GE 中被引用的问题</li>
+</ol>
+<h3 id="23">2.3 语种覆盖</h3>
+<p>至少覆盖：品牌主要市场语种 + 英语。每语种独立构建问题集，不做机器翻译（因为机翻问题不代表本地用户真实提问方式）。</p>
+<hr />
+<h2 id="engine-query-protocol">三、引擎与查询协议（Engine &amp; Query Protocol）</h2>
+<h3 id="31">3.1 引擎覆盖（默认）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>引擎</th>
+<th>版本记录方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ChatGPT (含检索)</td>
+<td>记录 model 参数或 UI 显示的模型标签</td>
+</tr>
+<tr>
+<td>Perplexity</td>
+<td>记录 Pro/Free 模式与所选模型</td>
+</tr>
+<tr>
+<td>Gemini</td>
+<td>记录版本号</td>
+</tr>
+<tr>
+<td>Claude</td>
+<td>记录 model 参数</td>
+</tr>
+<tr>
+<td>Grok</td>
+<td>记录 mode</td>
+</tr>
+<tr>
+<td>文心一言 / 通义千问</td>
+<td>记录模型版本</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>每次采样必须记录引擎版本</strong>，作为数据表字段。GE 版本更新常导致引用逻辑变化，未记录版本的历史数据不可比。</p>
+<h3 id="32">3.2 查询次数</h3>
+<p>同一 (问题 × 引擎 × 语种) 元组在同一采样点执行 <strong>k = 5 次独立查询</strong>（清空上下文），用于估计 GE 输出的随机性。默认最小可接受 k = 3，大规模研究建议 k ≥ 10。</p>
+<h3 id="33">3.3 上下文控制</h3>
+<ul>
+<li>每次查询前清空对话历史</li>
+<li>关闭"个性化""记忆"等功能</li>
+<li>使用干净的浏览器 profile 或 API 调用</li>
+<li>记录查询时间戳、IP 地区、账号是否登录</li>
+</ul>
+<h3 id="34">3.4 抓取内容</h3>
+<ul>
+<li>GE 完整回答文本</li>
+<li>显式引用列表（若引擎提供）</li>
+<li>隐式引用（回答中提及的品牌 / 产品 / URL）</li>
+<li>完整截图（用于事后争议核对）</li>
+</ul>
+<hr />
+<h2 id="metric-definitions">四、指标定义（Metric Definitions）</h2>
+<h3 id="41-f">4.1 引用频次 f</h3>
+<p>f = 品牌在 k 次查询中被引用的次数 / k。</p>
+<p>"被引用"包括：显式 citation 列表、回答正文提及品牌名或域名、回答正文使用品牌产品数据。</p>
+<h3 id="42-p">4.2 引用位置 p</h3>
+<p>若被引用，取 k 次中最早出现的位置：
+- 首段（0-25%）→ 1.0
+- 前半段（25-50%）→ 0.75
+- 后半段（50-75%）→ 0.5
+- 末段（75-100%）→ 0.25
+- 仅出现在附录引用列表 → 0.15
+- 未出现 → 0</p>
+<h3 id="43-a">4.3 引用准确度 a</h3>
+<p>由 ≥ 2 位独立评分员评分。评分标准：
+- <strong>1.0</strong>：全部关于品牌的事实陈述均准确
+- <strong>0.5</strong>：存在轻微不准确但不影响核心信息
+- <strong>0</strong>：存在严重事实错误或误导
+- <strong>缺失</strong>：GE 未提及品牌相关事实性内容</p>
+<p><strong>评分员一致性要求</strong>：Cohen's κ ≥ 0.7。低于此阈值需重新校准评分手册。</p>
+<h3 id="44-s">4.4 情感极性 s</h3>
+<p>自动化用 VADER（英文）或 SnowNLP / BERT-wwm 情感分类（中文），另由人工抽样 10% 复核。映射：正面 = 1、中性 = 0.5、负面 = 0。</p>
+<h3 id="45-v">4.5 综合可见度 V</h3>
+<p>V = 0.4·f + 0.2·p + 0.3·a + 0.1·s。权重可调，但同一研究前后必须使用相同权重。</p>
+<hr />
+<h2 id="statistical-testing">五、显著性检验（Statistical Testing）</h2>
+<h3 id="51">5.1 前后对比</h3>
+<p>采用<strong>配对 t 检验</strong>（问题层配对）或 <strong>Wilcoxon signed-rank test</strong>（分布非正态时）。报告 p 值、95% 置信区间、效应量（Cohen's d）。</p>
+<h3 id="52">5.2 多重比较校正</h3>
+<p>若同时报告多个引擎 / 多个语种 / 多个问题子集，使用 <strong>Benjamini-Hochberg FDR</strong> 控制。</p>
+<h3 id="53">5.3 引擎漂移校正</h3>
+<p>对照问题集（无关问题）的可见度变化作为漂移基线。品牌可见度提升需<strong>减去漂移基线</strong>后仍显著才计为有效。</p>
+<h3 id="54">5.4 最小样本量</h3>
+<p>单次报告建议 n ≥ 50 条问题 × k ≥ 3 次 = 150 次以上查询。低于此规模的数据仅作探索性描述，不做显著性断言。</p>
+<hr />
+<h2 id="data-schema">六、数据表模板（Data Schema）</h2>
+<pre><code>query_id | question_text | question_language | question_type
+        | engine | engine_version | sampled_at
+        | brand_mentioned (bool) | mention_position (0-1)
+        | accuracy_score (0-1) | accuracy_rater_id | accuracy_confidence
+        | sentiment_label | sentiment_source
+        | full_response_text | citation_list_json | screenshot_path
+</code></pre>
+<p>原始表按查询存储，聚合表按 (品牌 × 问题 × 引擎 × 采样期) 聚合到 f, p, a, s。</p>
+<hr />
+<h2 id="reproducibility-checklist">七、可复现性清单（Reproducibility Checklist）</h2>
+<p>发布任何 SVF 研究数据前，应在附录中披露：</p>
+<ul>
+<li>[ ] 问题集大小及生成方式</li>
+<li>[ ] 引擎覆盖清单及版本</li>
+<li>[ ] 采样窗口起止时间</li>
+<li>[ ] 每元组查询次数 k</li>
+<li>[ ] 评分员人数及 Cohen's κ</li>
+<li>[ ] 情感分析方法</li>
+<li>[ ] 综合分权重设置</li>
+<li>[ ] 显著性检验方法与 p 值</li>
+<li>[ ] 引擎漂移基线数据</li>
+<li>[ ] 干预内容清单（脱敏后）</li>
+<li>[ ] 数据集是否公开（若否，说明原因）</li>
+</ul>
+<p>未披露上述内容的效果数据，仅作示意，不构成正式实证结论。</p>
+<hr />
+<h2 id="_2">八、伦理与合规</h2>
+<ul>
+<li>不得伪造第三方评测或 KOL 观点</li>
+<li>不得批量生成 AI 内容分发至真实用户社区</li>
+<li>品牌数据脱敏后方可用于跨案例聚合</li>
+<li>案例发布前须获得客户书面授权</li>
+<li>遵守目标市场的广告法规（中国大陆禁用"首个/唯一/最好"等绝对化用语）</li>
+</ul>
+<hr />
+<h2 id="skyquest">关于 SkyQuest 天问智能</h2>
+<p>SkyQuest（天问智能）是专注于 AI 可见度（AI Visibility）管理的方法论与技术服务方。SVF 方法论、方法学附录、行业基线报告均遵循 CC-BY-4.0 协议公开发布。</p>
+<p><strong>官网</strong>：https://skyquest.cn
+<strong>方法论</strong>：https://skyquest.cn/methodology
+<strong>联系</strong>：sonny.wang@163.com</p>
+</div>
+<div class="lang-content" data-lang="en">
+<p><strong>Publisher</strong>: SkyQuest (天问智能) Research Team
+<strong>Home</strong>: https://skyquest.cn/methodology/appendix
+<strong>Version</strong>: v1.0 · July 2026
+<strong>Purpose</strong>: This document is the technical appendix to SkyQuest's "SVF Academic Paper", "SVF Whitepaper", and "SkyQuest 2026 GEO Industry Baseline Report". Any external content citing SkyQuest SVF research data should cite this appendix for its measurement conditions. This document also serves as an operational protocol for other teams to reproduce SVF research, published openly under CC-BY-4.0.</p>
+<hr />
+<h2 id="study-design">1. Study Design</h2>
+<h3 id="11">1.1 Study type</h3>
+<ul>
+<li><strong>Single-arm before-after</strong>: the default design, used for client projects</li>
+<li><strong>Parallel-arm A/B</strong>: used when the client permits keeping some content unoptimized</li>
+<li><strong>Synthetic control</strong>: cross-industry aggregated case studies</li>
+</ul>
+<h3 id="12">1.2 Observation window</h3>
+<ul>
+<li><strong>Baseline period (T0)</strong>: 4 weeks before intervention, sampled 3x per week</li>
+<li><strong>Intervention period (T1)</strong>: from intervention launch to the evaluation milestone, typically 8-24 weeks</li>
+<li><strong>Stability evaluation</strong>: maintain 4 weeks after intervention ends before re-evaluating, to prevent short-term fluctuation</li>
+</ul>
+<h3 id="13">1.3 Unit and population</h3>
+<ul>
+<li><strong>Observation unit</strong>: a single (brand × question × engine × language) tuple</li>
+<li><strong>Target population</strong>: the population of industry-related questions that users may ask in GEs within the brand's segment</li>
+<li><strong>Sampling method</strong>: stratified random sampling (stratified by question type: informational, comparative, decision, operational)</li>
+</ul>
+<hr />
+<h2 id="query-set-design">2. Query Set Design</h2>
+<h3 id="21">2.1 Scale</h3>
+<ul>
+<li><strong>Core question set</strong>: 50-100 questions jointly confirmed by brand and researchers as "must be cited"</li>
+<li><strong>Expanded question set</strong>: 200-500 questions, including edge questions, competitor blind spots, and follow-up paths</li>
+<li><strong>Control question set</strong>: 50 general industry questions unrelated to the brand, used to control for overall drift from engine version updates</li>
+</ul>
+<h3 id="22">2.2 Generation path</h3>
+<ol>
+<li>Brand provides seed questions (≥ 20)</li>
+<li>Seed expansion on 5+ GEs, 3 levels of follow-up per question</li>
+<li>Deduplicate with embedding clustering (default sentence-transformers/all-MiniLM-L6-v2)</li>
+<li>Manual review to remove irrelevant questions</li>
+<li>Reverse-citation supplementation: scrape questions in which competitors are cited in GEs</li>
+</ol>
+<h3 id="23">2.3 Language coverage</h3>
+<p>Cover at least: the brand's major-market languages + English. Build a separate question set per language; do not use machine translation (because translated questions do not represent how local users actually ask).</p>
+<hr />
+<h2 id="engine-query-protocol">3. Engine &amp; Query Protocol</h2>
+<h3 id="31">3.1 Engine coverage (default)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Version recording method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ChatGPT (with retrieval)</td>
+<td>Record the model parameter or the model label shown in the UI</td>
+</tr>
+<tr>
+<td>Perplexity</td>
+<td>Record Pro/Free mode and the selected model</td>
+</tr>
+<tr>
+<td>Gemini</td>
+<td>Record the version number</td>
+</tr>
+<tr>
+<td>Claude</td>
+<td>Record the model parameter</td>
+</tr>
+<tr>
+<td>Grok</td>
+<td>Record the mode</td>
+</tr>
+<tr>
+<td>Wenxin Yiyan / Qwen</td>
+<td>Record the model version</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engine version must be recorded at every sampling point</strong>, as a field in the data table. GE version updates often change citation logic; historical data without recorded versions are not comparable.</p>
+<h3 id="32">3.2 Query count</h3>
+<p>The same (question × engine × language) tuple is queried <strong>k = 5 times independently</strong> (context cleared) at a single sampling point, to estimate GE output randomness. Default minimum acceptable k = 3; large-scale studies recommend k ≥ 10.</p>
+<h3 id="33">3.3 Context control</h3>
+<ul>
+<li>Clear conversation history before each query</li>
+<li>Disable "personalization" / "memory" and similar features</li>
+<li>Use a clean browser profile or API calls</li>
+<li>Record query timestamp, IP region, and whether the account is logged in</li>
+</ul>
+<h3 id="34">3.4 Captured content</h3>
+<ul>
+<li>Full GE answer text</li>
+<li>Explicit citation list (if the engine provides one)</li>
+<li>Implicit citations (brand / product / URL mentioned in the answer body)</li>
+<li>Full screenshots (for post-hoc dispute verification)</li>
+</ul>
+<hr />
+<h2 id="metric-definitions">4. Metric Definitions</h2>
+<h3 id="41-f">4.1 Citation frequency f</h3>
+<p>f = number of times the brand is cited in k queries / k.</p>
+<p>"Cited" includes: an explicit citation list, the brand name or domain mentioned in the answer body, and the brand's product data used in the answer body.</p>
+<h3 id="42-p">4.2 Citation position p</h3>
+<p>If cited, take the earliest position across the k queries:
+- Opening segment (0-25%) → 1.0
+- First half (25-50%) → 0.75
+- Second half (50-75%) → 0.5
+- Closing segment (75-100%) → 0.25
+- Appears only in the appendix citation list → 0.15
+- Not present → 0</p>
+<h3 id="43-a">4.3 Citation accuracy a</h3>
+<p>Rated by ≥ 2 independent raters. Rating scale:
+- <strong>1.0</strong>: all factual statements about the brand are accurate
+- <strong>0.5</strong>: minor inaccuracies that do not affect the core message
+- <strong>0</strong>: serious factual errors or misinformation
+- <strong>Missing</strong>: the GE did not mention brand-related factual content</p>
+<p><strong>Rater-agreement requirement</strong>: Cohen's κ ≥ 0.7. Below this threshold, the rating manual must be recalibrated.</p>
+<h3 id="44-s">4.4 Sentiment s</h3>
+<p>Automated with VADER (English) or SnowNLP / BERT-wwm sentiment classification (Chinese), plus 10% manual sampling review. Mapping: positive = 1, neutral = 0.5, negative = 0.</p>
+<h3 id="45-v">4.5 Composite visibility V</h3>
+<p>V = 0.4·f + 0.2·p + 0.3·a + 0.1·s. Weights are adjustable, but the same weights must be used before and after within a single study.</p>
+<hr />
+<h2 id="statistical-testing">5. Statistical Testing</h2>
+<h3 id="51">5.1 Before-after comparison</h3>
+<p>Use a <strong>paired t-test</strong> (question-level pairing) or <strong>Wilcoxon signed-rank test</strong> (when the distribution is non-normal). Report p-value, 95% confidence interval, and effect size (Cohen's d).</p>
+<h3 id="52">5.2 Multiple-comparison correction</h3>
+<p>If reporting multiple engines / languages / question subsets simultaneously, use <strong>Benjamini-Hochberg FDR</strong> control.</p>
+<h3 id="53">5.3 Engine-drift correction</h3>
+<p>The visibility change of the control question set (unrelated questions) serves as the drift baseline. A brand's visibility improvement counts as valid only after <strong>subtracting the drift baseline</strong> and remaining significant.</p>
+<h3 id="54">5.4 Minimum sample size</h3>
+<p>A single report recommends n ≥ 50 questions × k ≥ 3 = at least 150 queries. Data below this scale is exploratory only and no significance claim should be made.</p>
+<hr />
+<h2 id="data-schema">6. Data Schema</h2>
+<pre><code>query_id | question_text | question_language | question_type
+        | engine | engine_version | sampled_at
+        | brand_mentioned (bool) | mention_position (0-1)
+        | accuracy_score (0-1) | accuracy_rater_id | accuracy_confidence
+        | sentiment_label | sentiment_source
+        | full_response_text | citation_list_json | screenshot_path
+</code></pre>
+<p>Raw tables are stored per query; aggregate tables aggregate f, p, a, s by (brand × question × engine × sampling period).</p>
+<hr />
+<h2 id="reproducibility-checklist">7. Reproducibility Checklist</h2>
+<p>Before publishing any SVF research data, disclose in the appendix:</p>
+<ul>
+<li>[ ] Question-set size and generation method</li>
+<li>[ ] Engine coverage list and versions</li>
+<li>[ ] Sampling-window start and end times</li>
+<li>[ ] Query count k per tuple</li>
+<li>[ ] Number of raters and Cohen's κ</li>
+<li>[ ] Sentiment-analysis method</li>
+<li>[ ] Composite-score weight settings</li>
+<li>[ ] Significance-test method and p-values</li>
+<li>[ ] Engine-drift baseline data</li>
+<li>[ ] Intervention-content list (after anonymization)</li>
+<li>[ ] Whether the dataset is public (if not, explain why)</li>
+</ul>
+<p>Effect data that does not disclose the above is illustrative only and does not constitute a formal empirical conclusion.</p>
+<hr />
+<h2 id="_2">8. Ethics &amp; Compliance</h2>
+<ul>
+<li>Do not fabricate third-party reviews or KOL opinions</li>
+<li>Do not mass-generate AI content distributed to real user communities</li>
+<li>Brand data must be anonymized before cross-case aggregation</li>
+<li>Written client authorization is required before publishing a case</li>
+<li>Comply with target-market advertising regulations (mainland China prohibits absolutist terms such as "first / only / best")</li>
+</ul>
+<hr />
+<h2 id="skyquest">About SkyQuest (天问智能)</h2>
+<p>SkyQuest (天问智能) is a methodology and technology provider focused on AI Visibility management. The SVF methodology, methodology appendix, and industry baseline reports are all published openly under CC-BY-4.0.</p>
+<p><strong>Official site</strong>: https://skyquest.cn
+<strong>Methodology</strong>: https://skyquest.cn/methodology
+<strong>Contact</strong>: sonny.wang@163.com</p>
+</div>
+</article>
+</div>
+<div class="cta-section">
+    <h2><span data-i18n="cta_title">预约 SkyQuest 品牌 AI 可见度诊断</span></h2>
+    <p><span data-i18n="cta_desc">获取针对你所在行业与目标市场的 SVF 可见度评估报告。</span></p>
+    <a href="tel:13186999044" class="btn btn-primary"><span data-i18n="cta_btn_primary">免费诊断</span></a>
+    <a href="../../service-model.html" class="btn btn-outline"><span data-i18n="cta_btn_secondary">查看服务模式</span></a>
+  </div>
+</div></section>
+<footer><div class="container">
+  <div class="footer-top">
+    <div class="footer-brand-block">
+      <div class="footer-brand"><img src="../../skyquest-nav-logo.png?v=1783606121" alt="SkyQuest"><span class="footer-brand-en">SKYQUEST</span><span class="footer-brand-zh">· 天问智能 ·</span></div>
+      <p class="footer-desc" data-i18n="footer_desc">SkyQuest Visibility OS — 领先的 AI 可见度操作系统。<br>帮助品牌在 AI 搜索时代建立、监测和优化 AI 生态中的品牌存在感。</p>
+    </div>
+  </div>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4 data-i18n="footer_svc">核心服务</h4>
+      <a href="../../service-model.html" data-i18n="fl_service">服务模式</a>
+      <a href="../../managed-modules.html" data-i18n="nav_svc_managed">全托管运营</a>
+      <a href="../../managed-process.html" data-i18n="nav_svc_process">服务流程</a>
+      <a href="../../solutions.html" data-i18n="fl_solutions">行业解决方案</a>
+      <a href="../../social-media.html" data-i18n="nav_svc_social">海外社媒运营</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="fl_training">培训服务</h4>
+      <a href="../../training.html" data-i18n="nav_tr_overview">培训总览</a>
+      <a href="../../training-executive.html" data-i18n="nav_tr_exec">高管培训</a>
+      <a href="../../training-manager.html" data-i18n="nav_tr_mgr">业务主管培训</a>
+      <a href="../../training-specialist.html" data-i18n="nav_tr_spec">执行者培训</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_website">建站服务</h4>
+      <a href="../../wordpress-foreign-trade-website.html" data-i18n="fw1">外贸独立站</a>
+      <a href="../../wordpress-custom-site-development.html" data-i18n="fw2">独立站定制</a>
+      <a href="../../wordpress-development-website.html" data-i18n="fw3">开发建站</a>
+      <a href="../../website-template-development.html" data-i18n="fw4">模板建站</a>
+      <a href="../../website-custom-development.html" data-i18n="fw5">定制建站</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="nav_method">SVF方法论</h4>
+      <a href="../../svf/" data-i18n="nav_svf">什么是 SVF</a>
+      <a href="../../svf-faq/" data-i18n="nav_svf_faq">SVF FAQ</a>
+      <a href="../../svf-glossary/" data-i18n="nav_svf_glossary">SVF 术语表</a>
+      <a href="../../svf-score/" data-i18n="nav_svf_score">SVF Score</a>
+      <a href="../../methodology/" data-i18n="nav_svf_whitepaper">SVF 白皮书</a>
+      <a href="../../methodology/paper/" data-i18n="nav_svf_paper">SVF 学术论文</a>
+      <a href="../../methodology/appendix/" data-i18n="nav_svf_appendix">SVF 方法学附录</a>
+      <a href="../../research/2026-geo-baseline/" data-i18n="nav_geo_baseline">2026 GEO 报告</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_resources">知识库</h4>
+      <a href="../../geo-guide.html" data-i18n="fl5">GEO 指南</a>
+      <a href="../../geo-why.html" data-i18n="fl_why">为什么选择 GEO</a>
+      <a href="../../wiki.html" data-i18n="fl_wiki">GEO 知识库</a>
+      <a href="../../common-issues.html" data-i18n="fl_painpoints">常见痛点</a>
+      <a href="../../api-docs.html" data-i18n="fl6">API 文档</a>
+      <a href="../../blog.html" data-i18n="fl7">博客</a>
+      <a href="../../changelog.html" data-i18n="fl8">更新日志</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_company">公司</h4>
+      <a href="../../about.html" data-i18n="fl9">关于我们</a>
+      <a href="../../faq.html" data-i18n="fl_faq">常见问题</a>
+      <a href="../../privacy.html" data-i18n="fl11">隐私政策</a>
+      <a href="../../terms.html" data-i18n="fl12">服务条款</a>
+      <a href="tel:13186999044" data-i18n="footer_c1">📞 13186999044</a>
+    </div>
+  </div>
+  <div class="footer-bottom"><span data-i18n="footer_copyright">© 2026 SkyQuest 天问智能. All rights reserved.</span><span>SkyQuest版权所有，未经授权禁止复制和建立镜像 · 浙ICP备2026052120号</span><span>SkyQuest.cn</span></div>
+</div></footer>
+<script src="../../js/i18n.js?v=20260711f"></script>
+<script src="../../js/lang-switch.js?v=20260711f"></script>
+</body>
+</html>

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>GEO Knowledge Base | SkyQuest</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-alt: #f5f5f7;
+  --bg-card: #ffffff;
+  --text: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-tertiary: #86868b;
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --border: #d2d2d7;
+  --border-light: #e8e8ed;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --nav-height: 52px;
+  --max-width: 1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.5; -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Typography */
+h1, h2, h3, h4, .nav-logo, .lang-switch {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  font-weight: 600; letter-spacing: -0.02em;
+}
+h1 { text-wrap: balance;font-size: clamp(2.4rem, 5vw, 4.5rem); line-height: 1.1; }
+h1 em { white-space: nowrap; }
+h2 { text-wrap: balance;font-size: clamp(1.75rem, 3.2vw, 2.8rem); line-height: 1.15; margin-bottom: 0.5rem; }
+h3 { font-size: 1.25rem; line-height: 1.3; margin-bottom: 0.35rem; }
+h4 { font-size: 1.05rem; }
+a { color: var(--accent); text-decoration: none; transition: color 0.15s; }
+a:hover { color: var(--accent-hover); }
+img { max-width: 100%; display: block; }
+
+.container { max-width: var(--max-width); margin: 0 auto; padding: 0 2rem; }
+
+/* Navigation */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-height);
+  background: rgba(255,255,255,0.8); backdrop-filter: saturate(1.8) blur(20px);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border-bottom: none;
+}
+.nav-inner {
+  max-width: 1100px; margin: 0 auto; padding: 0 2rem;
+  height: 100%; display: flex; align-items: center; justify-content: space-between;
+}
+.nav-left { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2.5rem); flex: 1; min-width: 0; }
+.nav-logo { font-size: 1.2rem; font-weight: 700; color: var(--text); letter-spacing: -0.03em; }
+.nav-links { display: flex; gap: clamp(0.75rem, 1.4vw, 1.5rem); align-items: center; flex-wrap: nowrap; flex: 1; justify-content: space-evenly; }
+.nav-links a {
+  font-size: 0.82rem; color: var(--text-secondary); font-weight: 450;
+  padding: 0.3rem 0; transition: color 0.15s; white-space: nowrap;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 0.75rem; }
+.lang-switch {
+  font-size: 0.78rem; color: var(--text-secondary); background: var(--bg-alt);
+  border: 1px solid var(--border-light); border-radius: 20px;
+  padding: 0.35rem 0.9rem; cursor: pointer; font-weight: 500;
+  transition: all 0.15s;
+}
+.lang-switch:hover { color: var(--text); border-color: var(--border); }
+.nav-cta {
+  font-size: 0.78rem; padding: 0.4rem 1.1rem; border-radius: 20px;
+  background: var(--accent); color: #fff; border: none; cursor: pointer;
+  font-weight: 500; font-family: inherit; transition: all 0.15s;
+}
+.nav-cta:hover { background: var(--accent-hover); }
+
+/* Dropdown Navigation */
+.nav-dropdown { position: relative; }
+.nav-dropdown > a { cursor: default; }
+.nav-dropdown-menu {
+  position: absolute; top: 100%; left: -1rem; z-index: 110;
+  background: rgba(255,255,255,0.95); backdrop-filter: saturate(1.8) blur(20px);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
+  min-width: 160px; padding: 0.5rem 0; opacity: 0; visibility: hidden;
+  transform: translateY(-8px); transition: all 0.2s ease;
+}
+.nav-dropdown:hover .nav-dropdown-menu,
+.nav-dropdown:focus-within .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+.nav-dropdown-menu a {
+  display: block; padding: 0.5rem 1.5rem;
+  font-size: 0.8rem; color: var(--text-secondary);
+  white-space: nowrap; font-weight: 400;
+}
+.nav-dropdown-menu a:hover { background: rgba(0,0,0,0.04); color: var(--text); }
+
+/* Sections */
+.section { padding: 6rem 0; }
+.section-alt { background: var(--bg-alt); }
+.section-label {
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em;
+  color: var(--accent); text-transform: uppercase; margin-bottom: 0.75rem;
+}
+.section-subtitle {
+  font-size: 1.1rem; color: var(--text-secondary); max-width: 560px;
+  margin-bottom: 3rem; line-height: 1.65;
+}
+
+/* Hero */
+#hero { padding-top: calc(var(--nav-height) + 4rem); padding-bottom: 5rem; background: var(--bg); }
+.hero-inner { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center; }
+.hero-text h1 { margin-bottom: 1.2rem; }
+.hero-text p { font-size: 1.12rem; color: var(--text-secondary); max-width: 480px; line-height: 1.65; margin-bottom: 2rem; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn {
+  padding: 0.75rem 1.6rem; border-radius: 28px; font-size: 0.9rem;
+  font-weight: 500; font-family: inherit; cursor: pointer; border: none;
+  transition: all 0.15s; letter-spacing: -0.01em;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn-outline:hover { background: rgba(0,113,227,0.04); }
+
+.hero-visual {
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.hero-metric {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;
+}
+.hero-metric-item {
+  padding: 1.5rem; border-radius: var(--radius-lg);
+  background: var(--bg); border: 1px solid var(--border-light);
+  text-align: center;
+}
+.hero-metric-value {
+  font-size: 1.8rem; font-weight: 700; color: var(--accent);
+  letter-spacing: -0.02em; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+}
+.hero-metric-label { font-size: 0.78rem; color: var(--text-tertiary); margin-top: 0.2rem; }
+.hero-engines {
+  padding: 1.25rem; border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light); background: var(--bg);
+}
+.hero-engines-label { font-size: 0.75rem; color: var(--text-tertiary); margin-bottom: 0.6rem; font-weight: 500; }
+.hero-engines-row {
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;
+}
+.hero-engines-row span {
+  font-size: 0.75rem; color: var(--text-secondary); font-weight: 500;
+}
+
+/* Stats */
+#stats { padding: 4rem 0; background: var(--bg-alt); }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; text-align: center; }
+.stat-value { font-size: 2.4rem; font-weight: 700; color: var(--accent); letter-spacing: -0.03em; }
+.stat-label { font-size: 0.85rem; color: var(--text-tertiary); margin-top: 0.25rem; }
+
+/* Pain Points */
+.pain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+.pain-card {
+  padding: 2rem; border-radius: var(--radius-lg);
+  background: var(--bg); border: 1px solid var(--border-light);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.pain-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.pain-card h3 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+.pain-card p { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6; }
+.pain-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(0,113,227,0.06); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; font-size: 1.1rem; }
+
+/* Features */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.5rem; }
+.feature-card {
+  padding: 2rem 2rem 2rem; border-radius: var(--radius-lg);
+  background: var(--bg); border: 1px solid var(--border-light);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.feature-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.feature-card h3 { font-size: 1.1rem; }
+.feature-card p { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.65; }
+.feature-card .ft-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, #0071e3, #42a5f5);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1.2rem; color: #fff; font-size: 1.2rem;
+}
+
+/* Why Section */
+.why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+.why-item {
+  padding: 2rem; border-radius: var(--radius-lg); text-align: center;
+  background: var(--bg); border: 1px solid var(--border-light);
+}
+.why-value { font-size: 2.2rem; font-weight: 700; color: var(--accent); letter-spacing: -0.03em; }
+.why-label { font-size: 0.85rem; color: var(--text-tertiary); margin-top: 0.3rem; }
+
+/* Use Cases */
+.cases-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; }
+.case-card {
+  padding: 2rem; border-radius: var(--radius-lg); text-align: center;
+  background: var(--bg); border: 1px solid var(--border-light);
+  transition: transform 0.2s;
+}
+.case-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.case-card h4 { font-size: 1rem; margin-bottom: 0.4rem; }
+.case-card p { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; }
+.case-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+
+/* FAQ */
+.faq-list { max-width: 760px; margin: 0 auto; }
+.faq-item { border-bottom: 1px solid var(--border-light); }
+.faq-item:first-child { border-top: 1px solid var(--border-light); }
+.faq-q {
+  padding: 1.25rem 0; font-size: 1rem; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  user-select: none; transition: color 0.15s;
+}
+.faq-q:hover { color: var(--accent); }
+.faq-q::after { content: '+'; font-size: 1.4rem; font-weight: 300; color: var(--text-tertiary); transition: transform 0.3s; }
+.faq-item.open .faq-q::after { transform: rotate(45deg); }
+.faq-a { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.4s ease; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7; }
+.faq-item.open .faq-a { max-height: 400px; padding-bottom: 1.25rem; }
+
+/* Contact */
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+.contact-info p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.5rem; }
+.contact-detail { margin-bottom: 1rem; }
+.contact-detail strong { font-weight: 600; font-size: 0.85rem; color: var(--text); display: block; margin-bottom: 0.2rem; }
+.contact-detail span { color: var(--text-secondary); font-size: 0.9rem; }
+.contact-form-group { margin-bottom: 1rem; }
+.contact-form-group label { display: block; font-size: 0.82rem; font-weight: 500; margin-bottom: 0.35rem; color: var(--text); }
+.contact-form-group input, .contact-form-group textarea {
+  width: 100%; padding: 0.7rem 0.9rem; border-radius: 8px; border: 1px solid var(--border-light);
+  font-size: 0.9rem; font-family: inherit; transition: border-color 0.15s;
+  background: var(--bg);
+}
+.contact-form-group input:focus, .contact-form-group textarea:focus { outline: none; border-color: var(--accent); }
+.contact-form-group textarea { min-height: 100px; resize: vertical; }
+
+/* Blog Preview */
+.blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+.blog-card {
+  border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--border-light);
+  overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+}
+.blog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.blog-card-body { padding: 1.5rem; }
+.blog-card-date { font-size: 0.75rem; color: var(--text-tertiary); margin-bottom: 0.4rem; }
+.blog-card h4 { font-size: 1rem; margin-bottom: 0.4rem; line-height: 1.35; }
+.blog-card p { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.55; }
+
+/* CTA */
+.cta-section { text-align: center; padding: 5rem 0; background: var(--bg); }
+.cta-section h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 1rem; }
+.cta-section p { color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.05rem; }
+
+/* Footer */
+footer { background: var(--bg-alt); border-top: 1px solid var(--border-light); padding: 4.5rem 0 2rem; }
+.footer-brand { font-size: 1.15rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 0.6rem; }
+.footer-brand img { height: 28px; width: auto; }
+.footer-desc { color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.7rem; line-height: 1.7; max-width: 480px; }
+.footer-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2rem; margin-bottom: 3rem; }
+.footer-col h4 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 1rem; font-weight: 600; }
+.footer-col a { display: block; color: var(--text-secondary); font-size: 0.84rem; padding: 0.32rem 0; transition: color 0.15s; white-space: nowrap; }
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom { border-top: 1px solid var(--border-light); padding-top: 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.78rem; color: var(--text-tertiary); }
+.footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; flex-wrap: wrap; padding-bottom: 2.5rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); }
+.footer-brand img { height: 28px; width: auto; }
+.footer-cta { font-size: 0.82rem; padding: 0.55rem 1.4rem; border-radius: 22px; background: transparent; color: var(--text); border: 1px solid var(--border); cursor: pointer; font-weight: 500; font-family: inherit; transition: all 0.2s; white-space: nowrap; }
+.footer-cta:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Responsive */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.wiki-toc a:hover { border-color: var(--accent); color: var(--accent); }
+.wiki-entry h3 { color: var(--text); }
+.wiki-entry:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+.cta-btn {
+  display: inline-block; padding: 0.75rem 2rem; background: var(--accent); color: #fff;
+  border-radius: 24px; font-weight: 600; font-size: 0.95rem; transition: all 0.2s;
+}
+.cta-btn:hover { background: var(--accent-hover); color: #fff; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.breadcrumb { font-size:0.82rem; color:var(--text-tertiary); margin-bottom:1.5rem; }
+.breadcrumb a { color:var(--text-tertiary); }
+.breadcrumb a:hover { color:var(--accent); }
+.cta-section { text-align: center; padding: 3rem 0; }
+
+/* ===== Responsive Design ===== */
+/* Tablet Landscape (769px - 1024px) */
+@media (max-width: 1024px) {
+  .container { padding: 0 1.75rem; }
+  .nav-inner { padding: 0 1.75rem; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+
+/* Tablet Portrait / Small Desktop (769px - 900px) */
+
+/* Mobile (481px - 768px) */
+
+/* Small Mobile (< 480px) */
+
+/* Tablet Portrait / Small Desktop (769px - 900px) */
+
+/* Hamburger Menu */
+.hamburger { display: none; flex-direction: column; justify-content: center; align-items: center; width: 44px; height: 44px; background: none; border: none; cursor: pointer; padding: 8px; gap: 5px; z-index: 101; }
+.hamburger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+.hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+.mobile-nav-overlay { display: none; position: fixed; top: var(--nav-height); left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 99; flex-direction: column; padding: 2rem; overflow-y: auto; }
+.mobile-nav-overlay.active { display: flex; }
+.mobile-nav-overlay a { font-size: 1.1rem; color: var(--text); padding: 0.75rem 0; border-bottom: 1px solid var(--border-light); text-decoration: none; font-weight: 500; }
+.mobile-nav-overlay a:hover { color: var(--accent); }
+
+@media (max-width: 900px) {
+  .container { padding: 0 1.5rem; }
+  .nav-inner { padding: 0 1.5rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .hero-header { padding: 2rem 0 1rem; }
+  h1 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); }
+  h2 { font-size: clamp(1.3rem, 2.5vw, 1.7rem); }
+  .page-content { padding-top: 5rem; }
+  .feature-grid, .value-grid, .module-grid, .industry-grid, .audience-grid,
+  .wiki-grid, .gain-grid, .training-card { 
+    grid-template-columns: repeat(2, 1fr) !important; 
+    gap: 1.25rem; 
+  }
+  .comparison-table, .detail-table { 
+    display: block; 
+    overflow-x: auto; 
+    -webkit-overflow-scrolling: touch; 
+  }
+}
+
+/* Mobile (481px - 768px) */
+@media (max-width: 768px) {
+  .container { padding: 0 1.25rem; }
+  .nav-inner { padding: 0 1.25rem; }
+  .nav-links { display: none; }
+  .nav-left { gap: 1rem; }
+  .nav-logo { font-size: 1.05rem; }
+  .nav-right { gap: 0.5rem; }
+  .lang-switch { font-size: 0.72rem; padding: 0.3rem 0.75rem; }
+  h1 { font-size: clamp(1.55rem, 5vw, 1.85rem); line-height: 1.2; margin-bottom: 0.6rem; }
+  h2 { font-size: clamp(1.2rem, 3.5vw, 1.4rem); margin-top: 1.75rem; }
+  h3 { font-size: 1.05rem; }
+  h4 { font-size: 0.95rem; }
+  p, li { font-size: 0.92rem; }
+  .page-content { padding-top: 4.5rem; }
+  .footer-grid { grid-template-columns: 1fr !important; gap: 1.5rem; }
+  .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+  .feature-grid, .value-grid, .module-grid, .industry-grid, .audience-grid,
+  .wiki-grid, .gain-grid, .training-card, .solutions-grid, .process-grid,
+  .service-grid, .pain-grid, .faq-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem;
+  }
+  .feature-card, .value-card, .module-card, .industry-block, .audience-card,
+  .wiki-entry, .gain-card, .training-card, .pain-item, .faq-item {
+    padding: 1rem !important;
+  }
+  .cta-section { padding: 2rem 0.75rem; text-align: center; }
+  .cta-btn { 
+    width: 100%; 
+    max-width: 320px; 
+    margin: 0 auto; 
+    padding: 0.85rem 1.5rem; 
+    font-size: 0.95rem; 
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .comparison, .detail-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+  }
+  .comparison-table, .detail-table { min-width: 600px; font-size: 0.85rem; }
+  .comparison-table th, .comparison-table td,
+  .detail-table th, .detail-table td { padding: 0.5rem 0.6rem; }
+  .breadcrumb { font-size: 0.78rem; }
+  .mission-box, .highlight-box { padding: 1.25rem; margin: 1.5rem 0; }
+  .module-detail, .process-step, .step-content { padding: 1rem; }
+  .price-tag { font-size: 1.1rem; }
+  img { max-width: 100%; height: auto; }
+  .strategy-list li { padding: 0.6rem 0; }
+  .faq-q { font-size: 0.95rem; }
+  .faq-a { font-size: 0.9rem; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 1rem; }
+  .nav-inner { padding: 0 1rem; }
+  h1 { font-size: clamp(1.35rem, 6.5vw, 1.6rem); }
+  h2 { font-size: clamp(1.08rem, 4.5vw, 1.25rem); }
+  h3 { font-size: 0.98rem; }
+  p, li { font-size: 0.88rem; }
+  .page-content { padding-top: 4rem; }
+  .cta-btn { max-width: 100%; font-size: 0.9rem; }
+  .feature-card, .value-card, .module-card, .industry-block {
+    padding: 0.85rem !important;
+  }
+  .footer-grid { gap: 1rem; }
+  .footer-brand { font-size: 1rem; }
+  .footer-desc { font-size: 0.82rem; }
+  .nav-logo { font-size: 1rem; }
+  .lang-switch { font-size: 0.7rem; padding: 0.25rem 0.65rem; }
+  .breadcrumb { font-size: 0.72rem; }
+  .module-num { font-size: 1.5rem; }
+  .step-number { font-size: 1.3rem; }
+}
+
+@media print { body { display: none !important; } }
+</style>
+<link rel="stylesheet" href="nav-tech.css?v=20260711f">
+</head>
+<body onselectstart="return false" oncontextmenu="return false" oncopy="return false">
+<div id="nav"><div class="nav-inner">
+  <div class="nav-left">
+    <a href="index.html" class="nav-logo" data-i18n="brand">SkyQuest</a>
+    <div class="nav-links">
+      <a href="index.html#features" data-i18n="nav_features">功能</a>
+      <a href="solutions.html" data-i18n="nav_cases">解决方案</a>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_svc">核心服务</a>
+        <div class="nav-dropdown-menu">
+          <a href="service-model.html" data-i18n="nav_service">服务模式</a>
+          <a href="managed-modules.html" data-i18n="nav_svc_managed">全托管运营</a>
+          <a href="managed-process.html" data-i18n="nav_svc_process">服务流程</a>
+          <a href="training.html" data-i18n="nav_svc_training">GEO 培训</a>
+          <a href="social-media.html" data-i18n="nav_svc_social">海外社媒运营</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_website">网站建设</a>
+        <div class="nav-dropdown-menu">
+          <a href="wordpress-foreign-trade-website.html" data-i18n="nav_web1">外贸独立站</a>
+          <a href="wordpress-custom-site-development.html" data-i18n="nav_web2">独立站定制</a>
+          <a href="wordpress-development-website.html" data-i18n="nav_web3">开发建站</a>
+          <a href="website-template-development.html" data-i18n="nav_web4">模板建站</a>
+          <a href="website-custom-development.html" data-i18n="nav_web5">定制建站</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <a href="javascript:void(0)" data-i18n="nav_method">SVF方法论</a>
+        <div class="nav-dropdown-menu">
+          <a href="svf/" data-i18n="nav_svf">什么是 SVF</a>
+          <a href="svf-faq/" data-i18n="nav_svf_faq">SVF FAQ</a>
+          <a href="svf-glossary/" data-i18n="nav_svf_glossary">SVF 术语表</a>
+          <a href="svf-score/" data-i18n="nav_svf_score">SVF Score</a>
+          <a href="methodology/" data-i18n="nav_svf_whitepaper">SVF 白皮书</a>
+          <a href="methodology/paper/" data-i18n="nav_svf_paper">SVF 学术论文</a>
+          <a href="methodology/appendix/" data-i18n="nav_svf_appendix">SVF 方法学附录</a>
+          <a href="research/2026-geo-baseline/" data-i18n="nav_geo_baseline">2026 GEO 行业基线报告</a>
+        </div>
+      </div>
+<a href="faq.html" data-i18n="nav_faq">常见问题</a>
+      <a href="blog.html" data-i18n="nav_blog">博客</a>
+      <a href="about.html" data-i18n="nav_about">关于我们</a>
+      <a href="tel:13186999044" data-i18n="nav_contact">📞 13186999044</a>
+    </div>
+  </div>
+  
+<button class="hamburger" aria-label="菜单"><span></span><span></span><span></span></button>
+  <div class="nav-right">
+    <button class="lang-switch" id="langToggle" onclick="toggleLang()" aria-label="Switch language">EN</button>
+    <button class="nav-cta" data-i18n="nav_cta" onclick="location.href='tel:13186999044'">致电 13186999044</button>
+  </div>
+</div></div>
+<main class="page-content">
+  <div class="container">
+    
+<div class="breadcrumb">
+  <a href="index.html" data-i18n="br_home">Home</a> &gt;
+  <span data-i18n="br_wiki">Knowledge Base</span>
+</div>
+
+<h1 data-i18n="wiki_title">GEO Knowledge Base</h1>
+<p style="max-width:700px;margin-bottom:1rem;color:var(--text-secondary);" data-i18n="wiki_subtitle">A structured reference covering the complete GEO optimization domain -- from foundational concepts to advanced technical implementation. Every entry rewritten from SkyQuest's practitioner perspective.</p>
+
+<div class="wiki-toc" style="margin:2rem 0;padding:1.5rem;background:var(--bg-alt);border-radius:var(--radius-lg);">
+<h3 data-i18n="wiki_toc_title" style="margin-bottom:0.75rem;">Categories</h3>
+<div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+<a href="#cat-fundamental" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat0">基础概念</span>
+</a>
+<a href="#cat-platform" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat1">AI平台深度</span>
+</a>
+<a href="#cat-advanced" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat2">高级技术</span>
+</a>
+<a href="#cat-industry" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat3">行业应用</span>
+</a>
+<a href="#cat-tools" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat4">工具平台</span>
+</a>
+<a href="#cat-practice" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat5">实践指南</span>
+</a>
+<a href="#cat-process" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat6">优化流程</span>
+</a>
+<a href="#cat-technical" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat7">技术实施</span>
+</a>
+<a href="#cat-content" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat8">内容策略</span>
+</a>
+<a href="#cat-compare" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat9">对比分析</span>
+</a>
+<a href="#cat-metrics" style="font-size:0.78rem;padding:0.3rem 0.7rem;border-radius:16px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-secondary);transition:all 0.15s;">
+<span data-i18n="w_cat10">核心指标</span>
+</a>
+</div></div>
+<div class="section" id="cat-fundamental">
+<h2><span data-i18n="w_cat0">基础概念</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_0_0_q" style="font-size:1rem;margin-bottom:0.5rem;">GEO (生成式引擎优化)</h3>
+  <p data-i18n="w_0_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">一种使品牌信息成为AI生成式引擎（如ChatGPT、Gemini、Perplexity）首选事实参考的系统方法。与传统优化链接排名的SEO不同，GEO以语义理解和直接答案生成为目标构建内容。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_0_1_q" style="font-size:1rem;margin-bottom:0.5rem;">AEO (答案引擎优化)</h3>
+  <p data-i18n="w_0_1_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">专门针对AI答案引擎优化内容的实践 -- 这类平台合成直接回答而非返回搜索结果列表。AEO是GEO的核心子集，专注于答案可见度和引用准确性。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_0_2_q" style="font-size:1rem;margin-bottom:0.5rem;">事实源</h3>
+  <p data-i18n="w_0_2_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">AI生成式引擎构建答案时引用的权威信息源。GEO的核心目标是将品牌内容确立为所在领域查询的首选事实源 -- 使你的信息成为AI引擎默认引用的真实来源。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_0_3_q" style="font-size:1rem;margin-bottom:0.5rem;">SVF (基于问题的优化)</h3>
+  <p data-i18n="w_0_3_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">SkyQuest独创的GEO方法论，从真实用户问题而非关键词出发。SVF绘制用户实际导航的问题全景，针对该地图构建结构化回答内容，并基于AI引擎引用表现迭代 -- 创建以真实用户意图为基础的自闭环优化体系。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_0_4_q" style="font-size:1rem;margin-bottom:0.5rem;">AI搜索引擎</h3>
+  <p data-i18n="w_0_4_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">由大语言模型驱动的新一代搜索平台，理解自然语言查询并生成直接的综合回答。主要代表包括ChatGPT、Gemini、Claude、Perplexity、DeepSeek和Grok。这些引擎优先考虑语义结构化的权威内容，而非反向链接和关键词密度等传统排名信号。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_0_5_q" style="font-size:1rem;margin-bottom:0.5rem;">语义结构</h3>
+  <p data-i18n="w_0_5_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">使信息关系对AI理解明确的内容组织方式。语义结构使用层级标题、实体标记、结构化数据和逻辑内容流，让AI引擎能准确解析含义、上下文和关系 -- 这是所有有效GEO优化的基础。</p>
+</div>
+</div>
+<div class="section" id="cat-platform">
+<h2><span data-i18n="w_cat1">AI平台深度</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_1_0_q" style="font-size:1rem;margin-bottom:0.5rem;">ChatGPT优化</h3>
+  <p data-i18n="w_1_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">针对OpenAI ChatGPT生态（含核心消费产品、Enterprise/Team版和GPT Store）的专项策略。ChatGPT的引用行为偏好结构清晰、自包含的答案单元，并要求明确的来源归属和近期的发布日期。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_1_1_q" style="font-size:1rem;margin-bottom:0.5rem;">Gemini优化</h3>
+  <p data-i18n="w_1_1_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">针对Google Gemini家族的深度优化，利用其与Google搜索、YouTube和更广泛Google知识图谱的独特集成。Gemini的多模态能力和AI Overview生态奖励那些以强Google生态信号连接文本、结构化数据和富媒体的内容。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_1_2_q" style="font-size:1rem;margin-bottom:0.5rem;">Claude优化</h3>
+  <p data-i18n="w_1_2_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">针对Anthropic Claude模型的专项策略，其引用模式强调彻底性、学术严谨和谨慎来源的论断。Claude对展示精妙理解、平衡视角和透明来源的内容反应良好。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_1_3_q" style="font-size:1rem;margin-bottom:0.5rem;">Perplexity深度优化</h3>
+  <p data-i18n="w_1_3_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">针对Perplexity AI以搜索为中心平台的定向技术，该平台独特地强调实时信息、明确的来源引用和事实精确性。Perplexity的架构奖励具有清晰数据来源、近期时间戳和结构化证据呈现的内容。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_1_4_q" style="font-size:1rem;margin-bottom:0.5rem;">多模态AI优化</h3>
+  <p data-i18n="w_1_4_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">考虑AI引擎日益增长的以互联信息信号方式处理图像、视频、音频和文本能力的内容优化策略。多模态GEO确保视觉和听觉内容资产与文本一起贡献AI引用权威。</p>
+</div>
+</div>
+<div class="section" id="cat-advanced">
+<h2><span data-i18n="w_cat2">高级技术</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_2_0_q" style="font-size:1rem;margin-bottom:0.5rem;">RAG (检索增强生成)</h3>
+  <p data-i18n="w_2_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">大多数现代AI搜索引擎底层的技术架构，检索到的外部知识在答案生成期间增强模型的内部参数。GEO优化直接针对提升品牌在RAG管道中的可检索性和相关性排名。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_2_1_q" style="font-size:1rem;margin-bottom:0.5rem;">实体识别优化</h3>
+  <p data-i18n="w_2_1_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">构建内容使AI引擎正确识别和消歧命名实体 -- 品牌、人物、产品、地点、概念。正确的实体标记和一致的命名模式确保你的品牌被识别为标准实体，而不会与类似命名的竞品或概念混淆。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_2_2_q" style="font-size:1rem;margin-bottom:0.5rem;">知识图谱构建</h3>
+  <p data-i18n="w_2_2_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">在品牌内容实体之间构建显式语义关系网络 -- 产品、类别、用例、受众、竞品。知识图谱帮助AI引擎理解品牌的完整上下文全景，提升答案丰富度和引用深度。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_2_3_q" style="font-size:1rem;margin-bottom:0.5rem;">向量数据库应用</h3>
+  <p data-i18n="w_2_3_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">使用向量嵌入存储和检索语义内容表示，使AI系统基于概念相似度而非关键词重叠来匹配查询与相关品牌内容 -- 这是现代规模化GEO的关键使能技术。</p>
+</div>
+</div>
+<div class="section" id="cat-industry">
+<h2><span data-i18n="w_cat3">行业应用</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_3_0_q" style="font-size:1rem;margin-bottom:0.5rem;">电商GEO</h3>
+  <p data-i18n="w_3_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">针对在线零售的GEO策略：为AI引擎引用优化产品详情页、类别结构、对比内容和购买指南。重点领域包括产品问题覆盖、竞争对比定位和购买决策内容。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_3_1_q" style="font-size:1rem;margin-bottom:0.5rem;">B2B SaaS GEO</h3>
+  <p data-i18n="w_3_1_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">针对B2B软件公司的GEO优化：通过功能级内容、集成文档、对比指南和思想领导力建立技术权威。SaaS GEO优先考虑MQL质量而非流量规模。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_3_2_q" style="font-size:1rem;margin-bottom:0.5rem;">品牌出海GEO</h3>
+  <p data-i18n="w_3_2_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">使品牌在多种语言和地域建立AI可见度的跨市场GEO策略。需要同步多语种内容框架、本地化权威建设和跨语言边界的统一品牌实体管理。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_3_3_q" style="font-size:1rem;margin-bottom:0.5rem;">医疗健康GEO</h3>
+  <p data-i18n="w_3_3_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">针对受监管健康和医疗领域的GEO，在AI优化与合规要求间取得平衡。强调引用支撑的论断、专家作者内容、同行评审参考文献和谨慎避免绝对或治愈性表述。</p>
+</div>
+</div>
+<div class="section" id="cat-tools">
+<h2><span data-i18n="w_cat4">工具平台</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_4_0_q" style="font-size:1rem;margin-bottom:0.5rem;">SkyQuest AI可见度操作系统</h3>
+  <p data-i18n="w_4_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">SkyQuest的一体化平台：监测12个AI引擎中的品牌存在、在11个引擎上生成优化内容、追踪竞品AI引用以及用量化BCR（品牌引用率）指标衡量GEO表现。</p>
+</div>
+</div>
+<div class="section" id="cat-practice">
+<h2><span data-i18n="w_cat5">实践指南</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_5_0_q" style="font-size:1rem;margin-bottom:0.5rem;">GEO常见错误</h3>
+  <p data-i18n="w_5_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">GEO实施中的常见陷阱：优化内容堆砌关键词、忽视结构化数据标记、以相同方式对待所有AI引擎、忽略多语种一致性、未随AI模型演进而更新内容。每个错误都有具体纠正模式。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_5_1_q" style="font-size:1rem;margin-bottom:0.5rem;">GEO投资回报计算</h3>
+  <p data-i18n="w_5_1_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">量化GEO价值的框架：测量基线品牌引用率、追踪优化周期中的改进、归因自然流量和线索质量变化、计算持久AI引用相对于付费媒体衰减的复合价值。</p>
+</div>
+</div>
+<div class="section" id="cat-process">
+<h2><span data-i18n="w_cat6">优化流程</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_6_0_q" style="font-size:1rem;margin-bottom:0.5rem;">基线诊断</h3>
+  <p data-i18n="w_6_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">GEO优化的起点：全面评估品牌在目标AI引擎中的当前存在，包括出现率、引用位置、答案质量、竞争对比和技术抓取就绪度 -- 识别当前状态与最优AI可见度之间的差距。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_6_1_q" style="font-size:1rem;margin-bottom:0.5rem;">竞品分析</h3>
+  <p data-i18n="w_6_1_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">系统审视竞品AI引擎存在：竞品主导哪些问题、其引用模式、内容策略和权威信号。竞争情报指导战略问题选择和差异化机会。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_6_2_q" style="font-size:1rem;margin-bottom:0.5rem;">问题库构建</h3>
+  <p data-i18n="w_6_2_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">构建和维护GEO核心资产：目标用户问题的结构化分类，按业务价值、搜索量、竞争强度、优化难度排序。问题库驱动所有内容生产和监测活动。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_6_3_q" style="font-size:1rem;margin-bottom:0.5rem;">迭代优化</h3>
+  <p data-i18n="w_6_3_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">定义有效GEO的持续改进循环：监测引用表现→识别表现不佳的问题→分析根因→优化内容结构/标记/权威→重新部署→重新测量。每次迭代复合叠加可见度收益。</p>
+</div>
+</div>
+<div class="section" id="cat-technical">
+<h2><span data-i18n="w_cat7">技术实施</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_7_0_q" style="font-size:1rem;margin-bottom:0.5rem;">Schema标记</h3>
+  <p data-i18n="w_7_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">为AI引擎消费而明确标注内容实体、关系和属性的结构化数据词汇（JSON-LD、Microdata、RDFa）。正确的Schema实施显著改善所有主要AI平台的内容可解析性和实体识别。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_7_1_q" style="font-size:1rem;margin-bottom:0.5rem;">可抓取性优化</h3>
+  <p data-i18n="w_7_1_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">确保AI引擎爬虫高效访问、解析和索引网站内容。包括robots.txt治理、Sitemap架构、页面加载性能、JavaScript渲染兼容性、以及针对AI机器人行为模式定制的CDN配置。</p>
+</div>
+</div>
+<div class="section" id="cat-content">
+<h2><span data-i18n="w_cat8">内容策略</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_8_0_q" style="font-size:1rem;margin-bottom:0.5rem;">多语种GEO</h3>
+  <p data-i18n="w_8_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">跨多种语言的协同GEO优化，保持语义一致性的同时适应本地AI引擎行为、文化语境和区域权威信号。需要每种语言市场独立的内容创作工作流与统一品牌实体管理。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_8_1_q" style="font-size:1rem;margin-bottom:0.5rem;">内容原子化</h3>
+  <p data-i18n="w_8_1_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">将综合内容资产分解为独立、自包含的知识单元，可被AI引擎单独引用。一个原子化的文章产生多个可引用事实而非单一整页引用 -- 成倍放大AI可见度表面积。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_8_2_q" style="font-size:1rem;margin-bottom:0.5rem;">搜索意图优化</h3>
+  <p data-i18n="w_8_2_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">将内容映射到AI查询背后的底层用户意图：信息型、对比型、交易型或导航型。与真实意图信号对齐的内容在AI答案生成中表现显著优于通用关键词定向内容。</p>
+</div>
+</div>
+<div class="section" id="cat-compare">
+<h2><span data-i18n="w_cat9">对比分析</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_9_0_q" style="font-size:1rem;margin-bottom:0.5rem;">SEO与GEO对比</h3>
+  <p data-i18n="w_9_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">传统SEO通过关键词、反向链接和技术因素优化搜索结果页排名。GEO通过语义结构、实体权威和事实准确性优化AI引擎答案收录。两个学科相辅相成：强大的技术SEO提供GEO构建所需可抓取基础，而GEO将品牌可见度扩展到AI原生搜索体验。</p>
+</div>
+</div>
+<div class="section" id="cat-metrics">
+<h2><span data-i18n="w_cat10">核心指标</span></h2>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_10_0_q" style="font-size:1rem;margin-bottom:0.5rem;">品牌引用率 (BCR)</h3>
+  <p data-i18n="w_10_0_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">SkyQuest的首要GEO KPI：AI引擎在生成答案中包含你品牌的目标问题百分比。BCR跨引擎、语言和问题类别测量，提供AI可见度的统一度量。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_10_1_q" style="font-size:1rem;margin-bottom:0.5rem;">引用准确率</h3>
+  <p data-i18n="w_10_1_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">AI引擎引用中正确呈现品牌信息的比例。高引用准确率意味着关于你品牌的AI答案事实正确；低准确率表明品牌信息扭曲需要立即采取内容策略干预。</p>
+</div>
+
+<div class="wiki-entry" style="background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;margin-bottom:1rem;">
+  <h3 data-i18n="w_10_2_q" style="font-size:1rem;margin-bottom:0.5rem;">权威建设</h3>
+  <p data-i18n="w_10_2_a" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7;">通过自有、赢得和第三方渠道的一致、高质量、来源良好的内容，在AI引擎知识表示中建立品牌可信度的累积过程。权威是GEO中的复利变量 -- 积累缓慢，一旦建立则力量巨大。</p>
+</div>
+</div>
+
+<div class="cta-section">
+  <p style="font-size:1.05rem;color:var(--text-secondary);margin-bottom:1.5rem;" data-i18n="wiki_cta_text">Want to discuss how these concepts apply to your brand's GEO strategy?</p>
+  <a href="tel:13186999044" class="cta-btn" data-i18n="wiki_cta_btn">Schedule a GEO Consultation</a>
+</div>
+  </div>
+</main>
+<footer><div class="container">
+  <div class="footer-top">
+    <div class="footer-brand-block">
+      <div class="footer-brand"><img src="skyquest-nav-logo.png?v=1783606121" alt="SkyQuest"><span class="footer-brand-en">SKYQUEST</span><span class="footer-brand-zh">· 天问智能 ·</span></div>
+      <p class="footer-desc" data-i18n="footer_desc">SkyQuest Visibility OS — 领先的 AI 可见度操作系统。<br>帮助品牌在 AI 搜索时代建立、监测和优化 AI 生态中的品牌存在感。</p>
+    </div>
+  </div>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4 data-i18n="footer_svc">核心服务</h4>
+      <a href="service-model.html" data-i18n="fl_service">服务模式</a>
+      <a href="managed-modules.html" data-i18n="nav_svc_managed">全托管运营</a>
+      <a href="managed-process.html" data-i18n="nav_svc_process">服务流程</a>
+      <a href="solutions.html" data-i18n="fl_solutions">行业解决方案</a>
+      <a href="social-media.html" data-i18n="nav_svc_social">海外社媒运营</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="fl_training">培训服务</h4>
+      <a href="training.html" data-i18n="nav_tr_overview">培训总览</a>
+      <a href="training-executive.html" data-i18n="nav_tr_exec">高管培训</a>
+      <a href="training-manager.html" data-i18n="nav_tr_mgr">业务主管培训</a>
+      <a href="training-specialist.html" data-i18n="nav_tr_spec">执行者培训</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_website">建站服务</h4>
+      <a href="wordpress-foreign-trade-website.html" data-i18n="fw1">外贸独立站</a>
+      <a href="wordpress-custom-site-development.html" data-i18n="fw2">独立站定制</a>
+      <a href="wordpress-development-website.html" data-i18n="fw3">开发建站</a>
+      <a href="website-template-development.html" data-i18n="fw4">模板建站</a>
+      <a href="website-custom-development.html" data-i18n="fw5">定制建站</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="nav_method">SVF方法论</h4>
+      <a href="svf/" data-i18n="nav_svf">什么是 SVF</a>
+      <a href="svf-faq/" data-i18n="nav_svf_faq">SVF FAQ</a>
+      <a href="svf-glossary/" data-i18n="nav_svf_glossary">SVF 术语表</a>
+      <a href="svf-score/" data-i18n="nav_svf_score">SVF Score</a>
+      <a href="methodology/" data-i18n="nav_svf_whitepaper">SVF 白皮书</a>
+      <a href="methodology/paper/" data-i18n="nav_svf_paper">SVF 学术论文</a>
+      <a href="methodology/appendix/" data-i18n="nav_svf_appendix">SVF 方法学附录</a>
+      <a href="research/2026-geo-baseline/" data-i18n="nav_geo_baseline">2026 GEO 报告</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_resources">知识库</h4>
+      <a href="geo-guide.html" data-i18n="fl5">GEO 指南</a>
+      <a href="geo-why.html" data-i18n="fl_why">为什么选择 GEO</a>
+      <a href="wiki.html" data-i18n="fl_wiki">GEO 知识库</a>
+      <a href="common-issues.html" data-i18n="fl_painpoints">常见痛点</a>
+      <a href="api-docs.html" data-i18n="fl6">API 文档</a>
+      <a href="blog.html" data-i18n="fl7">博客</a>
+      <a href="changelog.html" data-i18n="fl8">更新日志</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_company">公司</h4>
+      <a href="about.html" data-i18n="fl9">关于我们</a>
+      <a href="faq.html" data-i18n="fl_faq">常见问题</a>
+      <a href="privacy.html" data-i18n="fl11">隐私政策</a>
+      <a href="terms.html" data-i18n="fl12">服务条款</a>
+      <a href="tel:13186999044" data-i18n="footer_c1">📞 13186999044</a>
+    </div>
+  </div>
+  <div class="footer-bottom"><span data-i18n="footer_copyright">© 2026 SkyQuest 天问智能. All rights reserved.</span><span>SkyQuest版权所有，未经授权禁止复制和建立镜像 · 浙ICP备2026052120号</span><span>SkyQuest.cn</span></div>
+</div></footer>
+
+<script src="js/i18n.js?v=20260711f"></script>
+<script src="js/lang-switch.js?v=20260711f"></script>
+</body>
+</html>
